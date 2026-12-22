@@ -47,7 +47,7 @@
 * **Guard Abilities:** Patrols have active guarding skills rather than basic sightlines alone.
 
 
-* **Level Design:** Go beyond a Pac-Man-style maze (reference the layout from the picture provided in reference).
+* **Level Design:** Go beyond a Pac-Man-style maze (reference the image in the reference folder).
 
 
 * **Presentation:** Include an opening intro; visual references are in the attached screenshot.

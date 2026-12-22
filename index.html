@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Secret Realm Heist — Core Mechanics</title>
+  <title>Secret Realm Heist — Abyssal Sanctum</title>
   <style>
     :root {
-      --bg: #0f1318;
-      --panel: #171d24;
-      --border: #2c3845;
-      --text: #e6ecf2;
-      --muted: #8fa0b3;
+      --abyss: #0d171d;
+      --slate-deep: #15242c;
+      --slate-panel: #1a2d36;
+      --slate-btn: #203944;
+      --slate-btn-hi: #2a4c59;
+      --brass-dark: #7d5f2b;
+      --brass: #c89e4e;
+      --brass-hi: #ebd089;
       --jade: #4fd1a5;
-      --gold: #f0c35e;
-      --crimson: #e05a5a;
-      --vent: #3f9db5;
-      --shortcut: #d48c46;
+      --cyan: #6ef2ff;
+      --violet: #c07bff;
+      --crimson: #e65c53;
+      --ink: #ecf3f5;
+      --muted: #93aeb8;
     }
 
     * { box-sizing: border-box; }
@@ -23,82 +27,229 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #18212b 0%, var(--bg) 65%);
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background:
+        radial-gradient(circle at 50% 18%, #1d3440 0%, #101d24 55%, #091015 100%);
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      gap: 12px;
+      padding: 12px;
     }
 
-    .shell {
+    /* Ornate brass-and-teal Wuxia cabinet frame */
+    .cabinet {
       width: 100%;
-      max-width: 620px;
+      max-width: 960px;
+      background: linear-gradient(180deg, #16262e 0%, #101c22 100%);
+      border: 3px solid var(--brass);
+      box-shadow:
+        0 0 0 2px #0b1318,
+        0 0 0 5px var(--brass-dark),
+        0 20px 50px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 2px #0f1b21;
+      padding: 12px 14px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-    }
-
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      padding: 2px 8px;
-      border: 1px solid var(--border);
-      background: #11161c;
-      font-weight: 700;
-    }
-
-    .badge.objective { color: var(--gold); border-color: #6b5626; }
-    .badge.escape { color: var(--jade); border-color: #266b54; }
-
-    .stage-wrap {
       position: relative;
-      background: #0b0e12;
-      border: 2px solid var(--border);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 8px;
     }
 
-    canvas {
+    /* Traditional Chinese Huiwen (key-fret) brass corner ornaments */
+    .corner-orn {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      border: 2px solid var(--brass-hi);
+      z-index: 4;
+    }
+    .corner-orn::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 2px solid var(--brass);
+    }
+    .corner-orn.tl { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
+    .corner-orn.tr { top: -3px; right: -3px; border-left: 0; border-bottom: 0; }
+    .corner-orn.bl { bottom: -3px; left: -3px; border-right: 0; border-top: 0; }
+    .corner-orn.br { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
+
+    /* Top HUD row: Jade Swordsman | Abyssal Sanctum Plaque | The Elder */
+    .top-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .char-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #1b2f38 0%, #14232b 100%);
+      border: 2px solid var(--brass);
+      box-shadow: inset 0 0 0 1px #0d171c;
+      padding: 6px 8px;
+      min-width: 0;
+    }
+
+    .char-card.elder-card {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .portrait-box {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border: 2px solid var(--brass-hi);
+      background: #101c22;
+      box-shadow: inset 0 0 0 1px #000;
+    }
+
+    .portrait-box canvas {
       display: block;
       width: 100%;
-      max-width: 544px;
-      height: auto;
-      aspect-ratio: 17 / 13;
-      image-rendering: -moz-crisp-edges;
-      image-rendering: crisp-edges;
+      height: 100%;
       image-rendering: pixelated;
     }
 
-    .elder-bar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--gold);
-      padding: 8px 12px;
-      font-size: 13px;
-      min-height: 38px;
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-name {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--brass-hi);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .elder-card .meter-row {
+      flex-direction: row-reverse;
+    }
+
+    .meter-label {
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      flex: 0 0 auto;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 13px;
+      background: #0d161b;
+      border: 1px solid var(--brass-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 140ms ease-out;
+    }
+
+    .bar-fill.hp {
+      background: linear-gradient(90deg, #2ca880 0%, #5cf0c5 100%);
+    }
+
+    .bar-fill.hp.low {
+      background: linear-gradient(90deg, #b83737 0%, #ff766b 100%);
+    }
+
+    .bar-fill.elder {
+      background: linear-gradient(90deg, #7438b8 0%, #c07bff 100%);
+    }
+
+    .bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #000;
+      letter-spacing: 0.05em;
+    }
+
+    /* Center Realm Plaque */
+    .realm-plaque {
+      text-align: center;
+      background: linear-gradient(180deg, #203640 0%, #15252d 100%);
+      border: 2px solid var(--brass);
+      box-shadow:
+        inset 0 0 0 1px #0d171c,
+        0 3px 10px rgba(0, 0, 0, 0.45);
+      padding: 6px 18px;
+      min-width: 195px;
+    }
+
+    .realm-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--brass-hi);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .realm-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .objective-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      border: 1px solid var(--brass-dark);
+      background: #101c22;
+      color: var(--cyan);
+    }
+
+    .objective-pill.escape {
+      border-color: var(--jade);
+      color: #9bfae0;
+      background: #13342c;
+    }
+
+    /* Elder Whisper strip */
+    .elder-whisper {
+      background: linear-gradient(90deg, rgba(20, 32, 40, 0.9), rgba(32, 24, 48, 0.85), rgba(20, 32, 40, 0.9));
+      border: 1px solid var(--brass-dark);
+      border-left: 3px solid var(--violet);
+      border-right: 3px solid var(--violet);
+      padding: 6px 12px;
+      font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -106,73 +257,117 @@
     }
 
     .elder-quote {
-      color: var(--gold);
+      color: #e7d4ff;
       font-style: italic;
     }
 
-    .counters-tag {
-      color: var(--muted);
-      font-size: 12px;
+    .elder-tag {
+      color: var(--brass-hi);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       white-space: nowrap;
     }
 
-    .footer {
+    /* Main Arena Stage */
+    .stage-wrap {
+      position: relative;
+      background: #0a1217;
+      border: 2px solid var(--brass-dark);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      aspect-ratio: 920 / 540;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+
+    /* Bottom Carved Action Bar (matching reference bottom toolbar) */
+    .action-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      gap: 10px;
     }
 
-    .legend {
+    .btn-deck {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .swatch {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
-
-    .actions {
-      display: flex;
-      gap: 6px;
+      gap: 8px;
     }
 
     button {
-      background: #1f2730;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
+      background: linear-gradient(180deg, var(--slate-btn-hi) 0%, var(--slate-btn) 100%);
+      color: var(--brass-hi);
+      border: 2px solid var(--brass);
+      box-shadow: inset 0 0 0 1px #0f1b21, 0 2px 4px rgba(0, 0, 0, 0.5);
+      padding: 7px 14px;
       font: inherit;
       font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
-    button:hover, button:focus-visible {
-      border-color: var(--jade);
+    button:hover:not(:disabled),
+    button:focus-visible {
+      background: linear-gradient(180deg, #356070 0%, #244552 100%);
+      border-color: var(--brass-hi);
+      color: #ffffff;
       outline: none;
     }
 
     button.primary {
-      background: #1c3a32;
-      border-color: var(--jade);
-      color: #d8fff0;
-      font-weight: 700;
+      background: linear-gradient(180deg, #275a52 0%, #193d38 100%);
+      border-color: #7ee3c2;
+      color: #dffff3;
     }
 
+    button.stealth-active {
+      background: linear-gradient(180deg, #21596e 0%, #153c4d 100%);
+      border-color: var(--cyan);
+      color: #d9fcff;
+    }
+
+    button.thunder-ready {
+      background: linear-gradient(180deg, #4b3d18 0%, #2b230f 100%);
+      border-color: #ffe382;
+      color: #fff3bf;
+      box-shadow: 0 0 10px rgba(124, 247, 255, 0.35), inset 0 0 0 1px #0f1b21;
+    }
+
+    button:disabled {
+      opacity: 0.58;
+      cursor: default;
+    }
+
+    .controls-hint {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .controls-hint strong {
+      color: var(--brass-hi);
+    }
+
+    /* Post-Run Modal Overlay */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(10, 13, 18, 0.58);
+      background: rgba(8, 15, 20, 0.56);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -183,10 +378,11 @@
 
     .modal {
       width: 100%;
-      max-width: 420px;
-      background: var(--panel);
-      border: 2px solid var(--border);
-      padding: 18px;
+      max-width: 440px;
+      background: linear-gradient(180deg, #1b2f38 0%, #122027 100%);
+      border: 3px solid var(--brass);
+      box-shadow: 0 0 0 2px #0b1318, 0 18px 40px rgba(0, 0, 0, 0.8);
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -194,22 +390,23 @@
 
     .modal h2 {
       margin: 0;
-      font-size: 18px;
-      letter-spacing: 0.04em;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      letter-spacing: 0.08em;
     }
 
-    .modal h2.won { color: var(--jade); }
-    .modal h2.lost { color: var(--crimson); }
+    .modal h2.won { color: #7ef2c8; }
+    .modal h2.lost { color: #ff7a70; }
 
     .modal-quote {
       margin: 0;
       padding: 10px 12px;
-      background: #10151b;
-      border-left: 3px solid var(--gold);
-      color: var(--gold);
+      background: rgba(12, 18, 28, 0.85);
+      border-left: 3px solid var(--violet);
+      color: #ead9ff;
       font-style: italic;
       font-size: 14px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .modal-meta {
@@ -217,59 +414,106 @@
       color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
-    .modal-meta strong { color: var(--text); }
+    .modal-meta strong { color: var(--brass-hi); }
+
+    @media (max-width: 720px) {
+      .top-hud {
+        grid-template-columns: 1fr;
+      }
+      .char-card.elder-card {
+        flex-direction: row;
+        text-align: left;
+      }
+      .elder-card .meter-row {
+        flex-direction: row;
+      }
+    }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="hud">
-      <div class="hud-group">
-        <strong>SECRET REALM HEIST</strong>
-        <span id="runLabel">Run #1</span>
-        <span id="timeLabel">Time: 0.0s</span>
+  <main class="cabinet">
+    <span class="corner-orn tl" aria-hidden="true"></span>
+    <span class="corner-orn tr" aria-hidden="true"></span>
+    <span class="corner-orn bl" aria-hidden="true"></span>
+    <span class="corner-orn br" aria-hidden="true"></span>
+    <header class="top-hud">
+      <div class="char-card">
+        <div class="portrait-box">
+          <canvas id="heroPortrait" width="48" height="48" aria-hidden="true"></canvas>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Jade Swordsman</div>
+          <div class="meter-row">
+            <span class="meter-label">HP</span>
+            <div class="bar-track">
+              <div id="hpBarFill" class="bar-fill hp" style="width:100%"></div>
+              <span id="hpLabel" class="bar-text">3 / 3</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <span id="objectiveBadge" class="badge objective">STEAL RELIC</span>
+
+      <div class="realm-plaque">
+        <div class="realm-title">ABYSSAL SANCTUM</div>
+        <div class="realm-sub">
+          <span id="runLabel">RUN 1</span>
+          <span>·</span>
+          <span id="timeLabel">0.0s</span>
+        </div>
+        <span id="objectiveBadge" class="objective-pill">STEAL THE JADE RELIC</span>
+      </div>
+
+      <div class="char-card elder-card">
+        <div class="portrait-box">
+          <canvas id="elderPortrait" width="48" height="48" aria-hidden="true"></canvas>
+        </div>
+        <div class="card-info">
+          <div class="card-name">The Elder</div>
+          <div class="meter-row">
+            <span class="meter-label">TRAPS</span>
+            <div class="bar-track">
+              <div id="counterBarFill" class="bar-fill elder" style="width:0%"></div>
+              <span id="counterCount" class="bar-text">0 / 4</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <section class="elder-bar" aria-live="polite">
-      <span id="elderLine" class="elder-quote">The Elder watches in silence...</span>
-      <span id="counterCount" class="counters-tag">Counters: 0</span>
+    <section class="elder-whisper" aria-live="polite">
+      <span id="elderLine" class="elder-quote">The Elder watches from the shadows...</span>
+      <span class="elder-tag">NORTH: CAVERN TORII · CENTER: ARCHED BRIDGE</span>
     </section>
 
     <section class="stage-wrap">
-      <canvas id="gameCanvas" width="544" height="416" aria-label="Secret Realm Heist grid"></canvas>
+      <canvas id="gameCanvas" width="920" height="540" aria-label="Secret Realm Heist isometric arena"></canvas>
 
       <div id="resultOverlay" class="overlay" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
           <h2 id="resultTitle">RUN COMPLETE</h2>
           <p id="modalElderLine" class="modal-quote"></p>
           <div id="modalMeta" class="modal-meta"></div>
-          <div class="actions">
+          <div class="btn-deck">
             <button id="nextRunBtn" class="primary" type="button">Next Run (Enter)</button>
-            <button id="resetElderModalBtn" type="button">Reset Elder Memory</button>
+            <button id="resetElderModalBtn" type="button">Reset Elder</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="legend">
-      <span><i class="swatch" style="background:#56d6ff"></i>You</span>
-      <span><i class="swatch" style="background:#f0c35e"></i>Relic (R)</span>
-      <span><i class="swatch" style="background:#4fd1a5"></i>Exit (E)</span>
-      <span><i class="swatch" style="background:#3f9db5"></i>Vent (V)</span>
-      <span><i class="swatch" style="background:#d48c46"></i>Shortcut (S)</span>
-      <span><i class="swatch" style="background:#e05a5a"></i>Guard / Sight</span>
-      <span><i class="swatch" style="background:#ff4d94"></i>Tripwire</span>
-    </section>
-
-    <footer class="footer">
-      <span>Hold WASD / Arrows: Move smoothly · R: Restart</span>
-      <div class="actions">
-        <button id="restartBtn" type="button">Restart (R)</button>
+    <footer class="action-bar">
+      <div class="btn-deck">
+        <button id="attackBtn" class="primary" type="button">Qi Strike [F]</button>
+        <button id="thunderBtn" type="button" disabled>Jade Thunder [E]</button>
+        <button id="stealthBtn" class="primary" type="button">Shadow Veil [Space]</button>
+        <button id="restartBtn" type="button">Restart [R]</button>
         <button id="resetElderBtn" type="button">Reset Elder</button>
+      </div>
+      <div class="controls-hint">
+        <strong>WASD</strong> Move · <strong>F</strong> Strike · <strong>E</strong> Relic Thunder · <strong>Space</strong> Stealth
       </div>
     </footer>
   </main>
