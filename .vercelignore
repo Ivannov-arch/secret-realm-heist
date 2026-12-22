@@ -5,6 +5,7 @@
 .env.*.local
 references
 test
+hero page.html
 AGENTS.md
 LICENSE
 plan.md
