@@ -1,0 +1,201 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"gameTitle","type":"string","label":"Game Title","default":"SECRET REALM HEIST"},
+    {"id":"liveUrl","type":"string","label":"Live URL","default":"secret-realm-heist.vercel.app"},
+    {"id":"brassAccent","type":"color","label":"Brass Accent","default":"#c89e4e"},
+    {"id":"jadeAccent","type":"color","label":"Jade Accent","default":"#4fd1a5"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <title>Secret Realm Heist — Demo x Pitch (Version A)</title>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 500;
+      src: url('assets/fonts/alegreya-sans-500.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: italic;
+      font-weight: 500;
+      src: url('assets/fonts/alegreya-sans-500-italic.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0d171d;
+      font-family: 'Alegreya Sans', sans-serif;
+    }
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0d171d;
+    }
+    .base-bg {
+      position: absolute;
+      inset: 0;
+      background: #0d171d;
+      z-index: 0;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="main"
+    data-start="0"
+    data-duration="90"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="base-bg" data-layout-ignore></div>
+
+    <div
+      id="s01_hook"
+      class="clip"
+      data-composition-id="s01_hook"
+      data-composition-src="compositions/s01_hook.html"
+      data-start="0"
+      data-duration="14.067"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:1;"
+    ></div>
+
+    <div
+      id="s02_pain"
+      class="clip"
+      data-composition-id="s02_pain"
+      data-composition-src="compositions/s02_pain.html"
+      data-start="14.067"
+      data-duration="8.8"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:2;"
+    ></div>
+
+    <div
+      id="s03_reveal"
+      class="clip"
+      data-composition-id="s03_reveal"
+      data-composition-src="compositions/s03_reveal.html"
+      data-start="22.867"
+      data-duration="8.8"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:3;"
+    ></div>
+
+    <div
+      id="s04_run1_rival"
+      class="clip"
+      data-composition-id="s04_run1_rival"
+      data-composition-src="compositions/s04_run1_rival.html"
+      data-start="31.667"
+      data-duration="13.866"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:4;"
+    ></div>
+
+    <div
+      id="s05_elder_read"
+      class="clip"
+      data-composition-id="s05_elder_read"
+      data-composition-src="compositions/s05_elder_read.html"
+      data-start="45.533"
+      data-duration="17.434"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:5;"
+    ></div>
+
+    <div
+      id="s06_bluff_payoff"
+      class="clip"
+      data-composition-id="s06_bluff_payoff"
+      data-composition-src="compositions/s06_bluff_payoff.html"
+      data-start="62.967"
+      data-duration="11.133"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:6;"
+    ></div>
+
+    <div
+      id="s07_fair_play"
+      class="clip"
+      data-composition-id="s07_fair_play"
+      data-composition-src="compositions/s07_fair_play.html"
+      data-start="74.1"
+      data-duration="7.1"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:7;"
+    ></div>
+
+    <div
+      id="s08_endcard"
+      class="clip"
+      data-composition-id="s08_endcard"
+      data-composition-src="compositions/s08_endcard.html"
+      data-start="81.2"
+      data-duration="8.8"
+      data-track-index="1"
+      data-track-kind="graphics"
+      data-width="1920"
+      data-height="1080"
+      style="z-index:8;"
+    ></div>
+
+    <audio
+      id="master-audio"
+      class="clip"
+      src="assets/audio/master_a.wav"
+      data-start="0"
+      data-duration="90"
+      data-volume="1"
+      data-track-index="2"
+    ></audio>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

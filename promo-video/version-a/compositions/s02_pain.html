@@ -1,0 +1,196 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d171d;
+    }
+    .s02-vid {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    /* Static-desaturated veil represents memorized stealth going stale */
+    .s02-tint {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 22, 28, 0.72);
+      mix-blend-mode: multiply;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .s02-grey {
+      position: absolute;
+      inset: 0;
+      background: rgba(34, 46, 52, 0.56);
+      mix-blend-mode: saturation;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .s02-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .s02-panel {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1280px;
+      margin-left: -640px;
+      margin-top: -120px;
+      text-align: center;
+      z-index: 6;
+    }
+    .s02-label {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 0.24em;
+      color: #e65c53;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      opacity: 0;
+    }
+    .s02-head {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 86px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #f3e6c4;
+      text-shadow: 0 5px 0 #091319, 0 14px 36px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+    }
+    .s02-strike {
+      position: absolute;
+      left: 190px;
+      right: 190px;
+      top: 102px;
+      height: 6px;
+      background: #e65c53;
+      transform-origin: left center;
+      opacity: 0;
+    }
+    .s02-sub {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 40px;
+      letter-spacing: 0.04em;
+      color: #93aeb8;
+      margin-top: 24px;
+      opacity: 0;
+    }
+    .s02-flash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, #c89e4e 0%, #0d171d 100%);
+      opacity: 0;
+      z-index: 9;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s02_pain" data-width="1920" data-height="1080">
+    <video
+      id="s02-vid"
+      class="clip s02-vid"
+      src="assets/clip_run1_heist.mp4"
+      muted
+      playsinline
+      data-start="0"
+      data-duration="8.8"
+      data-media-start="0.4"
+      data-playback-rate="0.68"
+      data-track-index="1"
+    ></video>
+
+    <div class="s02-tint" data-layout-ignore></div>
+    <div class="s02-grey" data-layout-ignore></div>
+
+    <!-- Repeating static patrol loop SVG symbol showing predictable stealth -->
+    <svg class="s02-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+      <path
+        id="s02-loop-path"
+        d="M 320 790 L 660 620 L 1140 620 L 1460 790 L 1140 900 L 660 900 Z"
+        fill="none"
+        stroke="#e65c53"
+        stroke-width="4"
+        stroke-dasharray="18 14"
+        stroke-dashoffset="1600"
+        opacity="0.58"
+      />
+    </svg>
+
+    <div class="s02-panel">
+      <div id="s02-label" class="s02-label">Most Stealth Games</div>
+      <div style="position:relative; display:inline-block;">
+        <h2 id="s02-head" class="s02-head">Memorize Once.</h2>
+        <div id="s02-strike" class="s02-strike" data-layout-ignore></div>
+      </div>
+      <div id="s02-sub" class="s02-sub">The tension vanishes on autopilot.</div>
+    </div>
+
+    <div id="s02-flash" class="s02-flash" data-layout-ignore></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-vid",
+      { scale: 1.04 },
+      { scale: 1.0, duration: 8.8, ease: "sine.out" },
+      0
+    );
+    tl.fromTo("#s02-loop-path",
+      { strokeDashoffset: 1600, opacity: 0 },
+      { strokeDashoffset: 0, opacity: 0.6, duration: 2.8, ease: "power2.out" },
+      0.3
+    );
+    tl.fromTo("#s02-label",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+      0.25
+    );
+    tl.fromTo("#s02-head",
+      { opacity: 0, scale: 0.94 },
+      { opacity: 1, scale: 1.0, duration: 0.50, ease: "power4.out" },
+      0.48
+    );
+    tl.fromTo("#s02-strike",
+      { scaleX: 0, opacity: 0 },
+      { scaleX: 1, opacity: 0.9, duration: 0.45, ease: "expo.inOut" },
+      3.35
+    );
+    tl.fromTo("#s02-sub",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" },
+      3.95
+    );
+    tl.fromTo("#s02-flash",
+      { opacity: 0 },
+      { opacity: 0.95, duration: 0.35, ease: "power2.in" },
+      8.4
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s02_pain"] = tl;
+  </script>
+</template>

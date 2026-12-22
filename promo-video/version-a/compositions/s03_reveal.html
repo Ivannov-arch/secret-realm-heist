@@ -1,0 +1,201 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d171d;
+    }
+    .s03-split {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .s03-half {
+      position: relative;
+      overflow: hidden;
+    }
+    .s03-vid {
+      position: absolute;
+      top: 0;
+      left: -240px;
+      width: 1440px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    .s03-divider {
+      position: absolute;
+      left: 958px;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, transparent, #ebd089 20%, #c89e4e 80%, transparent);
+      z-index: 3;
+    }
+    .s03-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(9, 19, 25, 0.72) 0%, rgba(9, 19, 25, 0.88) 100%);
+      z-index: 4;
+    }
+    .s03-frame {
+      position: absolute;
+      left: 220px;
+      right: 220px;
+      top: 250px;
+      bottom: 250px;
+      border: 3px solid #c89e4e;
+      box-shadow: 0 0 0 4px #091319, 0 0 0 7px #7d5f2b, 0 30px 90px rgba(0,0,0,0.85);
+      background: rgba(13, 23, 29, 0.82);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 70px;
+    }
+    .s03-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border: 4px solid #ebd089;
+      z-index: 6;
+    }
+    .s03-corner.tl { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+    .s03-corner.tr { top: -4px; right: -4px; border-left: 0; border-bottom: 0; }
+    .s03-corner.bl { bottom: -4px; left: -4px; border-right: 0; border-top: 0; }
+    .s03-corner.br { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+    .s03-question {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 36px;
+      letter-spacing: 0.08em;
+      color: #6ef2ff;
+      margin-bottom: 24px;
+      opacity: 0;
+    }
+    .s03-brand {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 98px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #f3e6c4;
+      text-shadow: 0 6px 0 #5b3e19, 0 18px 44px rgba(0,0,0,0.88);
+      opacity: 0;
+    }
+    .s03-rule {
+      height: 3px;
+      width: 0;
+      margin: 26px auto 22px;
+      background: linear-gradient(90deg, transparent, #ebd089 50%, transparent);
+    }
+    .s03-tagline {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ebd089;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s03_reveal" data-width="1920" data-height="1080">
+    <div class="s03-split" data-layout-ignore>
+      <div class="s03-half">
+        <video
+          id="s03-vid-l"
+          class="clip s03-vid"
+          src="assets/clip_run1_heist.mp4"
+          muted
+          playsinline
+          data-start="0"
+          data-duration="8.8"
+          data-media-start="0.3"
+          data-playback-rate="0.7"
+          data-track-index="1"
+        ></video>
+      </div>
+      <div class="s03-half">
+        <video
+          id="s03-vid-r"
+          class="clip s03-vid"
+          src="assets/clip_sky_palace.mp4"
+          muted
+          playsinline
+          data-start="0"
+          data-duration="8.8"
+          data-media-start="0.2"
+          data-playback-rate="0.9"
+          data-track-index="2"
+        ></video>
+      </div>
+    </div>
+
+    <div class="s03-divider" data-layout-ignore></div>
+    <div class="s03-scrim" data-layout-ignore></div>
+
+    <div id="s03-frame" class="s03-frame">
+      <div class="s03-corner tl" data-layout-ignore></div>
+      <div class="s03-corner tr" data-layout-ignore></div>
+      <div class="s03-corner bl" data-layout-ignore></div>
+      <div class="s03-corner br" data-layout-ignore></div>
+
+      <div id="s03-q" class="s03-question">What if the realm remembered your footsteps?</div>
+      <h1 id="s03-brand" class="s03-brand">SECRET REALM HEIST</h1>
+      <div id="s03-rule" class="s03-rule"></div>
+      <div id="s03-tag" class="s03-tagline">16-Bit Isometric Wuxia Mind Game</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-frame",
+      { scale: 0.92, opacity: 0 },
+      { scale: 1.0, opacity: 1, duration: 0.45, ease: "power4.out" },
+      0.08
+    );
+    tl.fromTo("#s03-q",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" },
+      0.35
+    );
+    tl.fromTo("#s03-brand",
+      { opacity: 0, scale: 0.94, y: 16 },
+      { opacity: 1, scale: 1.0, y: 0, duration: 0.62, ease: "power4.out" },
+      3.35
+    );
+    tl.fromTo("#s03-rule",
+      { width: 0 },
+      { width: 760, duration: 0.55, ease: "power3.out" },
+      3.75
+    );
+    tl.fromTo("#s03-tag",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" },
+      4.05
+    );
+    tl.fromTo("#s03-frame",
+      { opacity: 1, scale: 1.0 },
+      { opacity: 0, scale: 1.05, duration: 0.38, ease: "power2.in", immediateRender: false },
+      8.38
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s03_reveal"] = tl;
+  </script>
+</template>

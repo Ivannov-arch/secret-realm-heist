@@ -1,0 +1,189 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d171d 0%, #15242c 60%, #0d171d 100%);
+    }
+    .s07-layout {
+      position: absolute;
+      inset: 112px 136px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 64px;
+      align-items: center;
+    }
+    .s07-left {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .s07-kicker {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: #4fd1a5;
+      opacity: 0;
+    }
+    .s07-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 74px;
+      line-height: 1.06;
+      color: #f3e6c4;
+      text-shadow: 0 4px 0 #091319;
+      opacity: 0;
+    }
+    .s07-sub {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.32;
+      color: #b4cbd4;
+      max-width: 720px;
+      opacity: 0;
+    }
+    .s07-right {
+      position: relative;
+      height: 580px;
+      background: #101d25;
+      border: 3px solid #c89e4e;
+      box-shadow: 0 0 0 4px #091319, 0 24px 70px rgba(0, 0, 0, 0.72);
+      padding: 28px;
+      opacity: 0;
+    }
+    .s07-card-lbl {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ebd089;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .s07-svg {
+      width: 100%;
+      height: 490px;
+      display: block;
+    }
+    .s07-status {
+      position: absolute;
+      left: 50%;
+      bottom: 30px;
+      width: 440px;
+      margin-left: -220px;
+      text-align: center;
+      padding: 10px 24px;
+      background: rgba(15, 44, 38, 0.94);
+      border: 2px solid #4fd1a5;
+      color: #4fd1a5;
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s07_fair_play" data-width="1920" data-height="1080">
+    <div class="s07-layout">
+      <div class="s07-left">
+        <div id="s07-kicker" class="s07-kicker">Fair-Play Guarantee</div>
+        <h2 id="s07-title" class="s07-title">Adaptive.<br/>Never Unfair.</h2>
+        <div id="s07-sub" class="s07-sub">
+          Every trap layout is verified before the run begins—guaranteeing an open path from entrance, to relic, to escape.
+        </div>
+      </div>
+
+      <div id="s07-right" class="s07-right">
+        <div class="s07-card-lbl">Live Solvability Check</div>
+        <svg class="s07-svg" viewBox="0 0 680 460" data-layout-ignore>
+          <!-- Subtle tile grid -->
+          <path d="M120 80 L560 80 M120 180 L560 180 M120 280 L560 280 M120 380 L560 380" stroke="#1e3541" stroke-width="2" />
+          <path d="M160 50 L160 410 M280 50 L280 410 M400 50 L400 410 M520 50 L520 410" stroke="#1e3541" stroke-width="2" />
+          <!-- Blocked / trapped shortcut -->
+          <line x1="160" y1="320" x2="340" y2="180" stroke="#e65c53" stroke-width="6" stroke-dasharray="12 10" opacity="0.65" />
+          <circle cx="250" cy="250" r="18" fill="#461818" stroke="#e65c53" stroke-width="4" />
+          <text x="250" y="258" text-anchor="middle" fill="#ff9e98" font-family="Alegreya Sans" font-weight="700" font-size="24">X</text>
+
+          <!-- Verified open path START -> RELIC -> EXIT -->
+          <path
+            id="s07-path"
+            d="M 140 340 L 140 160 L 340 110 L 520 110 L 520 320"
+            fill="none"
+            stroke="#4fd1a5"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-dasharray="920"
+            stroke-dashoffset="920"
+          />
+
+          <!-- Nodes -->
+          <circle cx="140" cy="340" r="22" fill="#142b2d" stroke="#4fd1a5" stroke-width="4" />
+          <text x="140" y="394" text-anchor="middle" fill="#f3e6c4" font-family="Cinzel" font-weight="700" font-size="24">START</text>
+
+          <circle cx="340" cy="110" r="26" fill="#102935" stroke="#6ef2ff" stroke-width="5" />
+          <text x="340" y="68" text-anchor="middle" fill="#6ef2ff" font-family="Cinzel" font-weight="700" font-size="26">RELIC</text>
+
+          <circle cx="520" cy="320" r="22" fill="#2a2210" stroke="#ebd089" stroke-width="4" />
+          <text x="520" y="376" text-anchor="middle" fill="#ebd089" font-family="Cinzel" font-weight="700" font-size="24">EXIT</text>
+        </svg>
+        <div id="s07-status" class="s07-status">Path Verified Open</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s07-kicker",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" },
+      0.15
+    );
+    tl.fromTo("#s07-title",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.48, ease: "power4.out" },
+      0.32
+    );
+    tl.fromTo("#s07-sub",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+      0.58
+    );
+    tl.fromTo("#s07-right",
+      { opacity: 0, scale: 0.94 },
+      { opacity: 1, scale: 1.0, duration: 0.50, ease: "power4.out" },
+      0.42
+    );
+    tl.fromTo("#s07-path",
+      { strokeDashoffset: 920 },
+      { strokeDashoffset: 0, duration: 2.3, ease: "power2.inOut" },
+      1.15
+    );
+    tl.fromTo("#s07-status",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+      3.35
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s07_fair_play"] = tl;
+  </script>
+</template>

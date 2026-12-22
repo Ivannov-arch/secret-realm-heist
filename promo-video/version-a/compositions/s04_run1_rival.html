@@ -1,0 +1,169 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d171d;
+    }
+    .s04-stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .s04-vid {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    .s04-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(9, 19, 25, 0.72) 0%, rgba(9, 19, 25, 0.0) 32%, rgba(9, 19, 25, 0.0) 80%, rgba(9, 19, 25, 0.35) 100%);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .s04-banner {
+      position: absolute;
+      left: 192px;
+      bottom: 132px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 34px;
+      background: rgba(13, 23, 29, 0.90);
+      border: 2.5px solid #c89e4e;
+      border-left: 8px solid #4fd1a5;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72);
+      z-index: 6;
+      opacity: 0;
+    }
+    .s04-portrait {
+      width: 78px;
+      height: 78px;
+      border: 2px solid #ebd089;
+      image-rendering: pixelated;
+      flex: 0 0 78px;
+    }
+    .s04-kicker {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #4fd1a5;
+    }
+    .s04-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 46px;
+      color: #f3e6c4;
+      line-height: 1.08;
+    }
+    .s04-chip {
+      position: absolute;
+      right: 192px;
+      bottom: 152px;
+      padding: 14px 28px;
+      background: rgba(20, 14, 34, 0.92);
+      border: 2px solid #c07bff;
+      color: #ecdbff;
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      z-index: 6;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s04_run1_rival" data-width="1920" data-height="1080">
+    <div id="s04-stage" class="s04-stage" data-layout-allow-overflow>
+      <video
+        id="s04-vid"
+        class="clip s04-vid"
+        src="assets/clip_run1_heist.mp4"
+        muted
+        playsinline
+        data-start="0"
+        data-duration="7.4"
+        data-media-start="0.0"
+        data-playback-rate="0.86"
+        data-track-index="1"
+      ></video>
+      <video
+        id="s04-vid-b"
+        class="clip s04-vid"
+        src="assets/clip_run1_heist.mp4"
+        muted
+        playsinline
+        data-start="7.4"
+        data-hf-media-start-basis="local"
+        data-duration="6.466"
+        data-media-start="2.4"
+        data-playback-rate="0.65"
+        data-track-index="1"
+      ></video>
+    </div>
+
+    <div class="s04-scrim" data-layout-ignore></div>
+
+    <div id="s04-banner" class="s04-banner">
+      <img class="s04-portrait" src="assets/hero_portrait.png" alt="Jade Swordsman" />
+      <div>
+        <div id="s04-kicker" class="s04-kicker">Run 1 · Abyssal Sanctum</div>
+        <div id="s04-title" class="s04-title">Outrun the Rival</div>
+      </div>
+    </div>
+
+    <div id="s04-chip" class="s04-chip">Live Rival Racing for the Relic</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Gentle cinematic push-in toward the action around the bridge
+    tl.fromTo("#s04-stage",
+      { scale: 1.0, x: 0, y: 0 },
+      { scale: 1.09, x: -36, y: 12, duration: 13.8, ease: "sine.inOut" },
+      0
+    );
+    tl.fromTo("#s04-banner",
+      { opacity: 0, x: -36 },
+      { opacity: 1, x: 0, duration: 0.50, ease: "power4.out" },
+      0.35
+    );
+    tl.fromTo("#s04-chip",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      4.5
+    );
+    tl.fromTo("#s04-chip",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.35, immediateRender: false },
+      10.8
+    );
+    tl.fromTo("#s04-banner",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.35, immediateRender: false },
+      13.4
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s04_run1_rival"] = tl;
+  </script>
+</template>

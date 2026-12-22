@@ -1,0 +1,177 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d171d;
+    }
+    .s08-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    .s08-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(10, 20, 26, 0.72) 0%, rgba(9, 17, 23, 0.90) 100%);
+      z-index: 2;
+    }
+    .s08-frame {
+      position: absolute;
+      inset: 96px 140px;
+      border: 3px solid #c89e4e;
+      box-shadow: 0 0 0 4px #091319, 0 0 0 7px #7d5f2b;
+      z-index: 3;
+      opacity: 0;
+    }
+    .s08-corner {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border: 4px solid #ebd089;
+      z-index: 4;
+    }
+    .s08-corner.tl { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+    .s08-corner.tr { top: -4px; right: -4px; border-left: 0; border-bottom: 0; }
+    .s08-corner.bl { bottom: -4px; left: -4px; border-right: 0; border-top: 0; }
+    .s08-corner.br { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+    .s08-center {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 220px;
+    }
+    .s08-hook {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 36px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6ef2ff;
+      margin-bottom: 22px;
+      opacity: 0;
+    }
+    .s08-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 108px;
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      color: #f3e6c4;
+      text-shadow: 0 7px 0 #5b3e19, 0 20px 50px rgba(0, 0, 0, 0.92);
+      opacity: 0;
+    }
+    .s08-rule {
+      height: 3px;
+      width: 0;
+      margin: 30px auto 34px;
+      background: linear-gradient(90deg, transparent, #ebd089 50%, transparent);
+    }
+    .s08-cta {
+      display: inline-block;
+      padding: 20px 54px;
+      background: linear-gradient(180deg, #21515d 0%, #14323b 100%);
+      border: 3px solid #ebd089;
+      box-shadow: 0 0 0 3px #091319, 0 14px 40px rgba(0, 0, 0, 0.8);
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 40px;
+      letter-spacing: 0.06em;
+      color: #f3e6c4;
+      opacity: 0;
+    }
+    .s08-sub {
+      margin-top: 26px;
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ebd089;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s08_endcard" data-width="1920" data-height="1080">
+    <img id="s08-bg" class="s08-bg" src="assets/hero-bg-clean.jpg" alt="Secret Realm Heist backdrop" />
+    <div class="s08-scrim" data-layout-ignore></div>
+
+    <div id="s08-frame" class="s08-frame" data-layout-ignore>
+      <div class="s08-corner tl"></div>
+      <div class="s08-corner tr"></div>
+      <div class="s08-corner bl"></div>
+      <div class="s08-corner br"></div>
+    </div>
+
+    <div class="s08-center">
+      <div id="s08-hook" class="s08-hook">Can You Fool a Master Twice?</div>
+      <h1 id="s08-title" class="s08-title">SECRET REALM<br/>HEIST</h1>
+      <div id="s08-rule" class="s08-rule"></div>
+      <div id="s08-cta" class="s08-cta">secret-realm-heist.vercel.app</div>
+      <div id="s08-sub" class="s08-sub">Play Live in Your Browser · No Download</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s08-bg",
+      { scale: 1.06 },
+      { scale: 1.0, duration: 8.8, ease: "sine.out" },
+      0
+    );
+    tl.fromTo("#s08-frame",
+      { scale: 1.04, opacity: 0 },
+      { scale: 1.0, opacity: 1, duration: 0.55, ease: "power4.out" },
+      0.12
+    );
+    tl.fromTo("#s08-hook",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      0.32
+    );
+    tl.fromTo("#s08-title",
+      { opacity: 0, scale: 0.94, y: 20 },
+      { opacity: 1, scale: 1.0, y: 0, duration: 0.65, ease: "power4.out" },
+      1.65
+    );
+    tl.fromTo("#s08-rule",
+      { width: 0 },
+      { width: 680, duration: 0.55, ease: "power3.out" },
+      2.2
+    );
+    tl.fromTo("#s08-cta",
+      { opacity: 0, scale: 0.92 },
+      { opacity: 1, scale: 1.0, duration: 0.50, ease: "power4.out" },
+      2.9
+    );
+    tl.fromTo("#s08-sub",
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      3.45
+    );
+    // Clean, stationary end hold from 3.9s through 8.8s (nearly 5 full seconds!)
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s08_endcard"] = tl;
+  </script>
+</template>

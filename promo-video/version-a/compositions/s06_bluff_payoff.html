@@ -1,0 +1,182 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d171d;
+    }
+    .s06-vid-a {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .s06-sky-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 3;
+      clip-path: inset(0% 0% 0% 100%);
+    }
+    .s06-vid-b {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    .s06-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(9, 19, 25, 0.78) 0%, transparent 34%);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .s06-flash {
+      position: absolute;
+      inset: 0;
+      background: #6ef2ff;
+      opacity: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .s06-badge {
+      position: absolute;
+      left: 192px;
+      bottom: 132px;
+      padding: 18px 36px;
+      background: rgba(13, 23, 29, 0.92);
+      border: 2.5px solid #c89e4e;
+      border-left: 8px solid #6ef2ff;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
+      z-index: 7;
+      opacity: 0;
+    }
+    .s06-kicker {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #6ef2ff;
+    }
+    .s06-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 48px;
+      color: #f3e6c4;
+      line-height: 1.08;
+    }
+    .s06-sky-badge {
+      position: absolute;
+      right: 192px;
+      bottom: 132px;
+      padding: 18px 36px;
+      background: rgba(13, 28, 34, 0.92);
+      border: 2.5px solid #ebd089;
+      border-right: 8px solid #4fd1a5;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
+      text-align: right;
+      z-index: 7;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s06_bluff_payoff" data-width="1920" data-height="1080">
+    <video
+      id="s06-vid-a"
+      class="clip s06-vid-a"
+      src="assets/clip_run3_bluff_thunder.mp4"
+      muted
+      playsinline
+      data-start="0"
+      data-duration="6.6"
+      data-media-start="0.2"
+      data-playback-rate="0.96"
+      data-track-index="1"
+    ></video>
+
+    <div id="s06-sky-wrap" class="s06-sky-wrap" data-layout-allow-overflow>
+      <video
+        id="s06-vid-b"
+        class="clip s06-vid-b"
+        src="assets/clip_sky_palace.mp4"
+        muted
+        playsinline
+        data-start="6.0"
+        data-hf-media-start-basis="local"
+        data-duration="5.133"
+        data-media-start="0.8"
+        data-track-index="2"
+      ></video>
+    </div>
+
+    <div class="s06-scrim" data-layout-ignore></div>
+    <div id="s06-flash" class="s06-flash" data-layout-ignore></div>
+
+    <div id="s06-badge-a" class="s06-badge">
+      <div class="s06-kicker">Run 3 · Counter the Master</div>
+      <div class="s06-title">Shadow Veil &amp; Jade Thunder</div>
+    </div>
+
+    <div id="s06-sky-badge" class="s06-sky-badge">
+      <div class="s06-kicker" style="color:#4fd1a5;">Second Realm Unlocked</div>
+      <div class="s06-title">Sky Palace</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-badge-a",
+      { opacity: 0, x: -34 },
+      { opacity: 1, x: 0, duration: 0.45, ease: "power4.out" },
+      0.25
+    );
+    // Cyan thunder flash right on Jade Thunder SFX (~4.8s) — immediateRender:false prevents tint before strike!
+    tl.fromTo("#s06-flash",
+      { opacity: 0.52 },
+      { opacity: 0, duration: 0.42, ease: "power3.out", immediateRender: false },
+      4.78
+    );
+    tl.fromTo("#s06-badge-a",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.30, immediateRender: false },
+      5.85
+    );
+    // Sweep right-to-left revealing Sky Palace realm!
+    tl.fromTo("#s06-sky-wrap",
+      { clipPath: "inset(0% 0% 0% 100%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.65, ease: "expo.inOut" },
+      6.0
+    );
+    tl.fromTo("#s06-sky-badge",
+      { opacity: 0, x: 34 },
+      { opacity: 1, x: 0, duration: 0.48, ease: "power4.out" },
+      6.55
+    );
+    tl.fromTo("#s06-sky-badge",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.3, immediateRender: false },
+      10.7
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s06_bluff_payoff"] = tl;
+  </script>
+</template>

@@ -1,0 +1,203 @@
+{
+  "duration": 90.0,
+  "speech_end": 86.518,
+  "elder_bell_time": 57.157,
+  "elder_quote_start": 57.707,
+  "elder_quote_end": 62.451,
+  "scenes": [
+    {
+      "id": "s01_hook",
+      "start": 0.0,
+      "end": 14.067,
+      "duration": 14.067
+    },
+    {
+      "id": "s02_pain",
+      "start": 14.067,
+      "end": 22.867,
+      "duration": 8.8
+    },
+    {
+      "id": "s03_reveal",
+      "start": 22.867,
+      "end": 31.667,
+      "duration": 8.8
+    },
+    {
+      "id": "s04_run1_rival",
+      "start": 31.667,
+      "end": 45.533,
+      "duration": 13.866
+    },
+    {
+      "id": "s05_elder_read",
+      "start": 45.533,
+      "end": 62.967,
+      "duration": 17.434
+    },
+    {
+      "id": "s06_bluff_payoff",
+      "start": 62.967,
+      "end": 74.1,
+      "duration": 11.133
+    },
+    {
+      "id": "s07_fair_play",
+      "start": 74.1,
+      "end": 81.2,
+      "duration": 7.1
+    },
+    {
+      "id": "s08_endcard",
+      "start": 81.2,
+      "end": 90.0,
+      "duration": 8.8
+    }
+  ],
+  "segments": [
+    {
+      "idx": 0,
+      "beat": "s01_hook",
+      "speaker": "narrator",
+      "text": "Growing up on Wuxia and Xianxia tales, our favorite scenes were never loud battlefield clashes.",
+      "start": 1.0,
+      "end": 7.142,
+      "dur": 6.142
+    },
+    {
+      "idx": 1,
+      "beat": "s01_hook",
+      "speaker": "narrator",
+      "text": "They were midnight infiltrations\u2014two clever cultivators racing for one forbidden relic in the dark.",
+      "start": 7.442,
+      "end": 13.832,
+      "dur": 6.39
+    },
+    {
+      "idx": 2,
+      "beat": "s02_pain",
+      "speaker": "narrator",
+      "text": "Yet in most stealth games, once you memorize a patrol, the tension dies.",
+      "start": 14.282,
+      "end": 18.798,
+      "dur": 4.516
+    },
+    {
+      "idx": 3,
+      "beat": "s02_pain",
+      "speaker": "narrator",
+      "text": "The sanctum becomes a static puzzle on autopilot.",
+      "start": 19.048,
+      "end": 22.613,
+      "dur": 3.565
+    },
+    {
+      "idx": 4,
+      "beat": "s03_reveal",
+      "speaker": "narrator",
+      "text": "What if the realm itself remembered your footsteps?",
+      "start": 23.113,
+      "end": 26.198,
+      "dur": 3.084
+    },
+    {
+      "idx": 5,
+      "beat": "s03_reveal",
+      "speaker": "narrator",
+      "text": "This is Secret Realm Heist\u2014a sixteen-bit Wuxia mind game in your browser.",
+      "start": 26.578,
+      "end": 31.401,
+      "dur": 4.824
+    },
+    {
+      "idx": 6,
+      "beat": "s04_run1_rival",
+      "speaker": "narrator",
+      "text": "Enter the Abyssal Sanctum as the Jade Swordsman.",
+      "start": 31.901,
+      "end": 35.068,
+      "dur": 3.167
+    },
+    {
+      "idx": 7,
+      "beat": "s04_run1_rival",
+      "speaker": "narrator",
+      "text": "Slip past crimson sight cones, strike with Qi, and race a live Rival Cultivator for the Jade Crystal.",
+      "start": 35.288,
+      "end": 42.136,
+      "dur": 6.848
+    },
+    {
+      "idx": 8,
+      "beat": "s04_run1_rival",
+      "speaker": "narrator",
+      "text": "Outrun them once, and you feel unstoppable.",
+      "start": 42.436,
+      "end": 45.295,
+      "dur": 2.859
+    },
+    {
+      "idx": 9,
+      "beat": "s05_elder_read",
+      "speaker": "narrator",
+      "text": "Until Run Two. The Elder watches from the shadows\u2014logging every ledge, bridge, and railing you favor, then shifting sentinels and setting traps right where you feel safest.",
+      "start": 45.775,
+      "end": 56.557,
+      "dur": 10.783
+    },
+    {
+      "idx": 10,
+      "beat": "s05_elder_read",
+      "speaker": "elder",
+      "text": "You cling to the stone railings like a shadow. Watch for blood-silk wire.",
+      "start": 57.707,
+      "end": 62.451,
+      "dur": 4.744
+    },
+    {
+      "idx": 11,
+      "beat": "s06_bluff_payoff",
+      "speaker": "narrator",
+      "text": "Now brute force fails\u2014only a bluff survives.",
+      "start": 63.451,
+      "end": 66.558,
+      "dur": 3.107
+    },
+    {
+      "idx": 12,
+      "beat": "s06_bluff_payoff",
+      "speaker": "narrator",
+      "text": "Vanish into Shadow Veil, shatter the ambush with Jade Thunder, and climb into the Sky Palace for the Celestial Sword.",
+      "start": 66.838,
+      "end": 73.863,
+      "dur": 7.025
+    },
+    {
+      "idx": 13,
+      "beat": "s07_fair_play",
+      "speaker": "narrator",
+      "text": "Every trap layout is verified to keep an escape path open\u2014fair, readable, and built for one more run.",
+      "start": 74.343,
+      "end": 80.969,
+      "dur": 6.626
+    },
+    {
+      "idx": 14,
+      "beat": "s08_endcard",
+      "speaker": "narrator",
+      "text": "Think you can fool a master twice?",
+      "start": 81.449,
+      "end": 83.714,
+      "dur": 2.264
+    },
+    {
+      "idx": 15,
+      "beat": "s08_endcard",
+      "speaker": "narrator",
+      "text": "Play Secret Realm Heist live now.",
+      "start": 84.014,
+      "end": 86.518,
+      "dur": 2.504
+    }
+  ]
+}

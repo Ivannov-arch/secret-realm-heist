@@ -1,0 +1,261 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 700 900;
+      src: url('assets/fonts/cinzel-700-900.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: normal;
+      font-weight: 700;
+      src: url('assets/fonts/alegreya-sans-700.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Alegreya Sans';
+      font-style: italic;
+      font-weight: 500;
+      src: url('assets/fonts/alegreya-sans-500-italic.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1118;
+    }
+    .s05-vid {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    .s05-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(11, 17, 24, 0.78) 0%, transparent 38%, rgba(11, 17, 24, 0.30) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .s05-banner {
+      position: absolute;
+      left: 192px;
+      bottom: 132px;
+      padding: 20px 36px;
+      background: rgba(16, 20, 30, 0.92);
+      border: 2.5px solid #c89e4e;
+      border-left: 8px solid #e65c53;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78);
+      z-index: 4;
+      opacity: 0;
+    }
+    .s05-kicker {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #e65c53;
+    }
+    .s05-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 48px;
+      color: #f3e6c4;
+      line-height: 1.08;
+    }
+    .s05-habits {
+      position: absolute;
+      right: 192px;
+      bottom: 132px;
+      padding: 18px 30px;
+      background: rgba(16, 20, 30, 0.92);
+      border: 2px solid #c89e4e;
+      color: #ebd089;
+      font-family: 'Alegreya Sans', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.08em;
+      z-index: 4;
+      opacity: 0;
+    }
+    /* S.T.A.R. MOMENT — The Elder's bronze bell whisper screen */
+    .s05-elder-stage {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, #1d1930 0%, #0d121a 60%, #070a0f 100%);
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+    .s05-bell-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 520px;
+      height: 520px;
+      margin-left: -260px;
+      margin-top: -260px;
+      border-radius: 50%;
+      border: 3px solid #ebd089;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .s05-quote-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 64px;
+      max-width: 1460px;
+      padding: 58px 76px;
+      background: rgba(13, 17, 26, 0.94);
+      border: 3px solid #c89e4e;
+      box-shadow: 0 0 0 5px #090c12, 0 0 0 8px #7d5f2b, 0 32px 90px rgba(0, 0, 0, 0.9);
+    }
+    .s05-portrait-wrap {
+      flex: 0 0 236px;
+      width: 236px;
+      height: 236px;
+      border: 4px solid #ebd089;
+      box-shadow: 0 0 0 3px #090c12, 0 12px 34px rgba(0, 0, 0, 0.8);
+      background: #141226;
+    }
+    .s05-portrait-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    .s05-elder-label {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 0.20em;
+      color: #ebd089;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .s05-quote {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 56px;
+      line-height: 1.24;
+      color: #f3e6c4;
+      opacity: 0;
+    }
+    .s05-quote-accent {
+      color: #e65c53;
+    }
+    .s05-flash {
+      position: absolute;
+      inset: 0;
+      background: #ebd089;
+      opacity: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s05_elder_read" data-width="1920" data-height="1080">
+    <video
+      id="s05-vid"
+      class="clip s05-vid"
+      src="assets/clip_run2_elder_counter.mp4"
+      muted
+      playsinline
+      data-start="0"
+      data-duration="11.624"
+      data-media-start="0.2"
+      data-playback-rate="0.56"
+      data-track-index="1"
+    ></video>
+
+    <div class="s05-scrim" data-layout-ignore></div>
+
+    <div id="s05-banner" class="s05-banner">
+      <div class="s05-kicker">Run 2 · Adaptive Grandmaster</div>
+      <div class="s05-title">The Elder Remembers</div>
+    </div>
+
+    <div id="s05-habits" class="s05-habits">Ledges · Bridges · Stone Railings</div>
+
+    <!-- S.T.A.R. Moment — Bronze Bell at local 11.624s -->
+    <div id="s05-elder-stage" class="s05-elder-stage">
+      <div id="s05-bell-ring" class="s05-bell-ring" data-layout-ignore></div>
+      <div id="s05-quote-card" class="s05-quote-card">
+        <div class="s05-portrait-wrap">
+          <img src="assets/elder_portrait.png" alt="The Elder" />
+        </div>
+        <div>
+          <div class="s05-elder-label">The Elder</div>
+          <blockquote id="s05-quote" class="s05-quote">
+            “You cling to the stone railings like a shadow.<br/>
+            Watch for <span class="s05-quote-accent">blood-silk wire.</span>”
+          </blockquote>
+        </div>
+      </div>
+    </div>
+
+    <div id="s05-flash" class="s05-flash" data-layout-ignore></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Live Run 2 footage + HUD callouts
+    tl.fromTo("#s05-banner",
+      { opacity: 0, x: -32 },
+      { opacity: 1, x: 0, duration: 0.48, ease: "power4.out" },
+      0.3
+    );
+    tl.fromTo("#s05-habits",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      3.8
+    );
+    tl.fromTo("#s05-banner",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.25, immediateRender: false },
+      11.2
+    );
+    tl.fromTo("#s05-habits",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.25, immediateRender: false },
+      11.2
+    );
+    // Bronze bell hit at 11.624s (global 57.157s!) — immediateRender:false prevents gold tint before bell!
+    tl.fromTo("#s05-flash",
+      { opacity: 0.48 },
+      { opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false },
+      11.624
+    );
+    tl.fromTo("#s05-elder-stage",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.14, ease: "power2.out", immediateRender: false },
+      11.624
+    );
+    tl.fromTo("#s05-bell-ring",
+      { scale: 0.65, opacity: 0.8 },
+      { scale: 2.3, opacity: 0, duration: 1.9, ease: "power2.out", immediateRender: false },
+      11.624
+    );
+    tl.fromTo("#s05-quote-card",
+      { scale: 0.94, opacity: 0 },
+      { scale: 1.0, opacity: 1, duration: 0.42, ease: "power4.out" },
+      11.68
+    );
+    // Quote arrives right as bm_lewis begins speaking (local 12.174s)
+    tl.fromTo("#s05-quote",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      12.12
+    );
+    // Hold rock-steady for full emotional weight!
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s05_elder_read"] = tl;
+  </script>
+</template>
