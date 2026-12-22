@@ -10,6 +10,8 @@ import {
   activateStealth,
   triggerAttack,
   triggerRelicThunder,
+  setRivalStrategy,
+  buildRivalStateSnapshot,
   getGuardVisionPolygon,
 } from './core.js';
 import {
@@ -507,65 +509,101 @@ function getWorldBackdrop(map) {
     ];
     for (const [cx, cy, s] of clouds) drawPixelCloud(bctx, cx, cy, s);
   } else {
-    // Rich Abyssal Cavern Backdrop (layered cavern stone, cliff-backed waterfalls, distant pagoda & glowing mist!)
+    // Rich Sculpted Abyssal Cavern Backdrop (layered rocky cliffs, stalactites, crystal veins & waterfalls!)
     const bg = bctx.createLinearGradient(0, 0, 0, WORLD_H);
-    bg.addColorStop(0, '#0a1720');
-    bg.addColorStop(0.42, '#132a36');
-    bg.addColorStop(0.82, '#0e202b');
-    bg.addColorStop(1, '#071117');
+    bg.addColorStop(0, '#09151e');
+    bg.addColorStop(0.38, '#142d3a');
+    bg.addColorStop(0.75, '#0f232e');
+    bg.addColorStop(1, '#071118');
     bctx.fillStyle = bg;
     bctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Pale jade spirit moon + distant Wuxia mountain silhouettes
-    const moon = bctx.createRadialGradient(1480, 165, 12, 1480, 165, 190);
-    moon.addColorStop(0, 'rgba(220, 250, 242, 0.28)');
+    // Sculpted layered cavern rock walls framing the entire abyss perimeter (eliminates empty dark void!)
+    const drawRockWall = (pts, fill, hiFill) => {
+      bctx.fillStyle = fill;
+      bctx.beginPath();
+      pts.forEach(([x, y], i) => (i === 0 ? bctx.moveTo(x, y) : bctx.lineTo(x, y)));
+      bctx.closePath();
+      bctx.fill();
+      bctx.strokeStyle = '#0c1820';
+      bctx.lineWidth = 2;
+      bctx.stroke();
+
+      // Subtle rim-lit stone facet along upper ridge
+      if (hiFill && pts.length >= 3) {
+        bctx.strokeStyle = hiFill;
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        bctx.moveTo(pts[0][0], pts[0][1] + 2);
+        bctx.lineTo(pts[1][0], pts[1][1] + 2);
+        bctx.lineTo(pts[2][0], pts[2][1] + 2);
+        bctx.stroke();
+      }
+    };
+
+    // Left cavern cliff massif & terraced stone ledges
+    drawRockWall(
+      [[0, 0], [520, 0], [440, 260], [340, 440], [260, 660], [180, 860], [320, 1080], [0, WORLD_H]],
+      '#132732',
+      '#284959',
+    );
+    drawRockWall(
+      [[0, 220], [280, 320], [240, 560], [140, 760], [220, 990], [0, WORLD_H]],
+      '#1b3442',
+      '#355c6e',
+    );
+    // Lower-left rugged rock crags anchoring the left cliff chains!
+    drawRockWall(
+      [[190, 840], [360, 770], [490, 870], [460, 1080], [170, 1120]],
+      '#172e3a',
+      '#34596b',
+    );
+    drawRockWall(
+      [[380, 920], [520, 860], [640, 960], [600, 1180], [340, 1180]],
+      '#12242e',
+      '#294a59',
+    );
+
+    // Upper cavern roof cliff & hanging rocky stalactites
+    drawRockWall(
+      [[380, 0], [1780, 0], [1680, 250], [1340, 190], [1020, 235], [700, 185], [460, 255]],
+      '#162c38',
+      '#2e5161',
+    );
+    const stalactites = [
+      [480, 140, 34, 90], [610, 120, 28, 76], [820, 145, 36, 95], [1080, 130, 30, 82],
+      [1260, 140, 40, 102], [1490, 135, 32, 85], [1640, 150, 38, 96],
+    ];
+    for (const [sx, sy, sw, sh] of stalactites) {
+      drawRockWall(
+        [[sx - sw, 0], [sx + sw, 0], [sx + sw * 0.4, sy], [sx, sy + sh], [sx - sw * 0.45, sy]],
+        '#1b3340',
+        '#325869',
+      );
+    }
+
+    // Right cavern cliff massif & jagged lower-right chasm spires
+    drawRockWall(
+      [[1640, 0], [WORLD_W, 0], [WORLD_W, WORLD_H], [1480, WORLD_H], [1560, 890], [1710, 620], [1620, 340]],
+      '#142834',
+      '#2b4c5c',
+    );
+    drawRockWall(
+      [[1740, 460], [WORLD_W, 380], [WORLD_W, WORLD_H], [1580, WORLD_H], [1660, 760]],
+      '#1b3442',
+      '#355c6e',
+    );
+
+    // Pale jade spirit moon + distant cliffside pagoda peeking through cavern cleft
+    const moon = bctx.createRadialGradient(1480, 150, 12, 1480, 150, 170);
+    moon.addColorStop(0, 'rgba(220, 250, 242, 0.25)');
     moon.addColorStop(1, 'rgba(116, 206, 204, 0)');
     bctx.fillStyle = moon;
     bctx.beginPath();
-    bctx.arc(1480, 165, 190, 0, Math.PI * 2);
-    bctx.fill();
-    bctx.fillStyle = 'rgba(235, 252, 245, 0.38)';
-    bctx.beginPath();
-    bctx.arc(1480, 160, 26, 0, Math.PI * 2);
+    bctx.arc(1480, 150, 170, 0, Math.PI * 2);
     bctx.fill();
 
-    const drawPeak = (cx, baseY, w, h, color) => {
-      bctx.fillStyle = color;
-      bctx.beginPath();
-      bctx.moveTo(cx - w, baseY);
-      bctx.quadraticCurveTo(cx - w * 0.45, baseY - h * 0.9, cx - w * 0.12, baseY - h);
-      bctx.quadraticCurveTo(cx + w * 0.15, baseY - h * 1.04, cx + w * 0.35, baseY - h * 0.68);
-      bctx.quadraticCurveTo(cx + w * 0.7, baseY - h * 0.3, cx + w, baseY);
-      bctx.closePath();
-      bctx.fill();
-    };
-    drawPeak(380, 500, 190, 320, '#142b37');
-    drawPeak(720, 420, 170, 270, '#17313e');
-    drawPeak(1310, 410, 180, 280, '#142b37');
-    drawPeak(1660, 510, 210, 320, '#183340');
-
-    // Distant cliffside Chinese Pagoda silhouette
-    const px = 1660;
-    const py = 275;
-    bctx.fillStyle = '#0d1c25';
-    for (let tier = 0; tier < 3; tier++) {
-      const tw = 46 - tier * 9;
-      const ty = py - tier * 19;
-      bctx.beginPath();
-      bctx.moveTo(px - tw / 2 - 9, ty - 2);
-      bctx.quadraticCurveTo(px, ty + 4, px + tw / 2 + 9, ty - 2);
-      bctx.lineTo(px + tw / 2 - 1, ty - 11);
-      bctx.lineTo(px - tw / 2 + 1, ty - 11);
-      bctx.closePath();
-      bctx.fill();
-      bctx.fillRect(px - tw / 2 + 4, ty - 1, tw - 8, 14);
-      bctx.fillStyle = 'rgba(255, 206, 112, 0.78)';
-      bctx.fillRect(px - 2, ty + 2, 4, 6);
-      bctx.fillStyle = '#0d1c25';
-    }
-    bctx.fillRect(px - 1, py - 62, 2, 16);
-
-    // Dramatic Cliff-Backed Cascading Waterfalls (rock walls behind every waterfall!)
+    // Dramatic Cliff-Backed Cascading Waterfalls
     const [wf1x, wf1y] = toIso(1.2, 11.2, 10);
     drawCliffWaterfall(bctx, wf1x - 16, wf1y - 40, 46, 260);
     const [wf2x, wf2y] = toIso(6.2, 6.2, 16);
@@ -576,22 +614,25 @@ function getWorldBackdrop(map) {
     drawCliffWaterfall(bctx, wf4x + 10, wf4y - 20, 52, 270);
 
     // Abyssal rising ground mist band across bottom chasm
-    const abyssMist = bctx.createLinearGradient(0, WORLD_H - 290, 0, WORLD_H);
-    abyssMist.addColorStop(0, 'rgba(65, 130, 148, 0)');
-    abyssMist.addColorStop(0.55, 'rgba(65, 130, 148, 0.16)');
-    abyssMist.addColorStop(1, 'rgba(20, 48, 60, 0.45)');
+    const abyssMist = bctx.createLinearGradient(0, WORLD_H - 320, 0, WORLD_H);
+    abyssMist.addColorStop(0, 'rgba(85, 160, 178, 0)');
+    abyssMist.addColorStop(0.55, 'rgba(85, 160, 178, 0.2)');
+    abyssMist.addColorStop(1, 'rgba(30, 68, 82, 0.48)');
     bctx.fillStyle = abyssMist;
-    bctx.fillRect(0, WORLD_H - 290, WORLD_W, 290);
+    bctx.fillRect(0, WORLD_H - 320, WORLD_W, 320);
 
-    // Luminous cavern crystals framing the portals & cliffs
+    // Luminous cavern crystals & embedded crystal veins on rock cliffs (matches Design_Revamp!)
     const [clx, cly] = toIso(2.0, 2.2, 34);
-    drawCrystalCluster(bctx, clx - 18, cly + 12, '#401d66', '#b05cff', '#f4dcff', '186, 104, 255', 1.15);
+    drawCrystalCluster(bctx, clx - 18, cly + 12, '#401d66', '#b05cff', '#f4dcff', '186, 104, 255', 1.2);
     const [crx, cry] = toIso(4.5, 1.4, 34);
-    drawCrystalCluster(bctx, crx + 8, cry + 12, '#144c63', '#4ee0f7', '#e0fdff', '96, 232, 255', 1.1);
+    drawCrystalCluster(bctx, crx + 8, cry + 12, '#144c63', '#4ee0f7', '#e0fdff', '96, 232, 255', 1.15);
     const [erx, ery] = toIso(19.3, 2.2, 34);
-    drawCrystalCluster(bctx, erx + 12, ery + 12, '#401d66', '#b05cff', '#f4dcff', '186, 104, 255', 1.1);
-    const [lx, ly] = toIso(0.8, 12.8, 0);
-    drawCrystalCluster(bctx, lx - 32, ly - 10, '#144c63', '#4ee0f7', '#e0fdff', '96, 232, 255', 1.0);
+    drawCrystalCluster(bctx, erx + 12, ery + 12, '#401d66', '#b05cff', '#f4dcff', '186, 104, 255', 1.15);
+    // Flanking cavern ledge crystals in lower-left, upper-left & right cliffs
+    drawCrystalCluster(bctx, 310, 815, '#144c63', '#4ee0f7', '#e0fdff', '96, 232, 255', 1.05);
+    drawCrystalCluster(bctx, 215, 595, '#401d66', '#b05cff', '#f4dcff', '186, 104, 255', 0.85);
+    drawCrystalCluster(bctx, 1140, 180, '#144c63', '#4ee0f7', '#e0fdff', '96, 232, 255', 0.8);
+    drawCrystalCluster(bctx, 1715, 420, '#401d66', '#b05cff', '#f4dcff', '186, 104, 255', 0.95);
   }
 
   // Draw all floating platforms with brick masonry, meander cornice & rocky cliff crags underneath!
@@ -656,26 +697,35 @@ function getWorldBackdrop(map) {
         bctx.lineWidth = 1.2;
         bctx.stroke();
 
-        // Ornate carved stone cornice & brick masonry courses
-        bctx.strokeStyle = isSky ? '#e3cb91' : '#5f7987';
-        bctx.lineWidth = 1.5;
+        // Ornate carved stone cornice + Chinese meander (回) frieze + brick courses!
+        bctx.strokeStyle = isSky ? '#e3cb91' : '#6a8594';
+        bctx.lineWidth = 1.6;
         bctx.beginPath();
         bctx.moveTo(lx + 1, ly + 5);
         bctx.lineTo(bx - 1, by + 5);
         bctx.stroke();
 
-        if (!isBridge && slabH >= 24) {
-          bctx.strokeStyle = isSky ? 'rgba(92, 110, 122, 0.45)' : 'rgba(14, 24, 32, 0.55)';
-          bctx.lineWidth = 1;
+        if (!isSky && !isBridge && slabH >= 24) {
+          // Carved stone meander scroll motifs along the cornice frieze
+          bctx.strokeStyle = '#536c7a';
+          bctx.lineWidth = 1.2;
+          for (const t of [0.22, 0.52, 0.8]) {
+            const fx = lx + (bx - lx) * t;
+            const fy = ly + (by - ly) * t + 9;
+            bctx.strokeRect(Math.round(fx - 3), Math.round(fy - 2), 6, 4);
+          }
+          // Stone block courses underneath
+          bctx.strokeStyle = 'rgba(14, 24, 32, 0.6)';
+          bctx.lineWidth = 1.1;
           bctx.beginPath();
-          bctx.moveTo(lx + 1, ly + 13);
-          bctx.lineTo(bx - 1, by + 13);
-          bctx.moveTo(lx + 1, ly + 23);
-          bctx.lineTo(bx - 1, by + 23);
+          bctx.moveTo(lx + 1, ly + 15);
+          bctx.lineTo(bx - 1, by + 15);
+          bctx.moveTo(lx + 1, ly + 25);
+          bctx.lineTo(bx - 1, by + 25);
           const mx = (lx + bx) * 0.5;
           const my = (ly + by) * 0.5;
-          bctx.moveTo(mx, my + 5);
-          bctx.lineTo(mx, my + 13);
+          bctx.moveTo(mx, my + 15);
+          bctx.lineTo(mx, my + 25);
           bctx.stroke();
         }
       }
@@ -742,14 +792,28 @@ function getWorldBackdrop(map) {
 
       drawIsoDiamond(bctx, x, y, z, fill, stroke, 1.1);
 
-      // Subtle inner tile highlight & warm stone accent
-      bctx.strokeStyle = isSky ? 'rgba(255, 255, 255, 0.4)' : 'rgba(182, 206, 214, 0.28)';
+      // Subtle inner tile highlight, weathered cracks & subtle moss flecks
+      bctx.strokeStyle = isSky ? 'rgba(255, 255, 255, 0.4)' : 'rgba(196, 214, 214, 0.3)';
       bctx.lineWidth = 1;
       bctx.beginPath();
       bctx.moveTo(lx + 4, ly);
       bctx.lineTo(tx, ty + 1.5);
       bctx.lineTo(rx - 4, ry);
       bctx.stroke();
+
+      if (!isSky && !isBridge && !stairs && (x * 7 + y * 13) % 5 === 0) {
+        // Subtle weathered stone crack + tiny emerald moss tuft
+        const [cx, cy] = toIso(x + 0.5, y + 0.5, z);
+        bctx.strokeStyle = 'rgba(24, 36, 44, 0.45)';
+        bctx.lineWidth = 1;
+        bctx.beginPath();
+        bctx.moveTo(cx - 8, cy - 2);
+        bctx.lineTo(cx - 2, cy + 1);
+        bctx.lineTo(cx + 5, cy - 1);
+        bctx.stroke();
+        bctx.fillStyle = 'rgba(72, 148, 126, 0.42)';
+        bctx.fillRect(Math.round(cx - 12), Math.round(cy + 2), 4, 2);
+      }
 
       if (isSky && isFlank) {
         const [cx, cy] = toIso(x + 0.5, y + 0.5, z);
@@ -828,15 +892,34 @@ function getWorldBackdrop(map) {
     bctx.lineWidth = 2;
     bctx.stroke();
 
-    // Linked heavy iron fortress chains anchored from carved cliff walls & platform undersides!
-    const [c1x, c1y] = toIso(9, 17, -14);
-    const [c2x, c2y] = toIso(14, 16, -12);
-    drawLinkedChain(bctx, c1x, c1y, c1x - 135, c1y + 95, 16);
-    drawLinkedChain(bctx, c2x, c2y, c2x + 150, c2y + 100, 16);
-    const [c3x, c3y] = toIso(2, 9, 4);
-    drawLinkedChain(bctx, c3x, c3y, c3x - 140, c3y + 68, 18);
-    const [c4x, c4y] = toIso(19, 12, -8);
-    drawLinkedChain(bctx, c4x, c4y, c4x + 150, c4y + 64, 18);
+    // Iconic foreground chain-suspended floating stone island + rock-anchored chains (NO chains ending in air!)
+    {
+      // Foreground-left rock-anchored chain (anchored firmly into the sculpted lower-left cliff crag!)
+      const [c1x, c1y] = toIso(6.5, 18.2, -16);
+      drawLinkedChain(bctx, c1x, c1y, 445, 895, 16);
+
+      // Upper-left terrace chain anchored into left cavern rock massif!
+      const [c3x, c3y] = toIso(2.0, 9.2, 6);
+      drawLinkedChain(bctx, c3x, c3y, 240, 625, 18);
+
+      // Scenic Chain-Suspended Floating Stone Island in the bottom-right chasm (directly from Design_Revamp!)
+      const [fTopX, fTopY] = toIso(13.2, 18.2, -20);
+      const [fRightX, fRightY] = toIso(15.2, 18.2, -20);
+      const [fLeftX, fLeftY] = toIso(13.2, 20.2, -20);
+      const [fBotX, fBotY] = toIso(15.2, 20.2, -20);
+      const [anc1x, anc1y] = toIso(9.2, 17.5, -14);
+      const [anc2x, anc2y] = toIso(15.5, 16.8, -10);
+
+      drawLinkedChain(bctx, anc1x, anc1y, fLeftX + 12, fLeftY - 4, 14);
+      drawLinkedChain(bctx, anc2x, anc2y, fRightX - 8, fRightY - 4, 14);
+      drawLinkedChain(bctx, fBotX, fBotY + 12, 1610, 1080, 10);
+      drawLinkedChain(bctx, fLeftX + 16, fLeftY + 14, 590, 1090, 12);
+
+      // Floating 2x2 carved stone island with craggy rock underside
+      drawIsoPrism(bctx, 13.2, 18.2, -46, 24, '#687c82', '#364b57', '#22323c', '#8ea8b5', 2.0);
+      const [c4x, c4y] = toIso(19.6, 12.2, -8);
+      drawLinkedChain(bctx, c4x, c4y, 1735, 650, 16);
+    }
 
     // Sculpted Twin Dragon Stone Pillars, Iron-Bound Chest, Red Pouch & Celadon Vases (matches Design_Revamp!)
     const drawDragonColumn = (gx, gy, z) => {
@@ -969,8 +1052,48 @@ let damageFlashTimer = 0;
 let visualClock = 0;
 let stealthBurst = null;
 let rivalSpeech = { text: 'The relic is mine first.', timer: 4.5 };
+let rivalAiInFlight = false;
+let rivalAiTimer = 0.6;
+let rivalApiAvailable = true;
 const sparks = [];
 const floatTexts = [];
+
+// Non-blocking call to server-side /api/rival-ai (uses .env LLM keys safely off-client)
+async function pollRivalAI(triggerReason) {
+  if (!rivalApiAvailable || rivalAiInFlight || run.status !== 'playing' || !run.rival.alive) return;
+  rivalAiInFlight = true;
+  const activeRun = run;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+  try {
+    const res = await fetch('/api/rival-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...buildRivalStateSnapshot(activeRun), trigger: triggerReason }),
+      signal: controller.signal,
+    });
+    if (res.status === 404 || res.status === 405 || res.status === 501) {
+      // Running under a static-only server (e.g. python http.server) — fall back silently
+      rivalApiAvailable = false;
+      return;
+    }
+    if (!res.ok) return;
+    const data = await res.json();
+    if (activeRun !== run || run.status !== 'playing') return;
+    if (data?.plan) {
+      setRivalStrategy(run, data.plan, data.provider || 'llm');
+      if (data.plan.taunt) {
+        rivalSpeech = { text: data.plan.taunt, timer: 4.2 };
+      }
+    }
+  } catch {
+    // Network / timeout error: local 60fps AI keeps running seamlessly
+  } finally {
+    clearTimeout(timeoutId);
+    rivalAiInFlight = false;
+  }
+}
 
 const ambientMotes = Array.from({ length: 28 }, (_, i) => ({
   x: (i * 83) % WORLD_W,
@@ -1061,12 +1184,14 @@ function startNextRun() {
   damageFlashTimer = 0;
   stealthBurst = null;
   rivalSpeech = { text: `The ${map.relicName.toLowerCase()} is mine first.`, timer: 4.5 };
+  rivalAiTimer = 0.5;
   sparks.length = 0;
   floatTexts.length = 0;
   heldKeys.clear();
   resultOverlay.hidden = true;
   snapCameraToPlayer();
   syncHud();
+  pollRivalAI('run_start');
 }
 
 function switchRealm() {
@@ -1298,36 +1423,65 @@ function drawRelicActor() {
   const pz = tileElevation(map, pedX, pedY);
   const isSky = map.realmId === 'sky_palace';
 
+  // Sculpted stone plinth
   drawIsoPrism(
     ctx,
-    pedX + 0.04,
-    pedY + 0.04,
+    pedX + 0.02,
+    pedY + 0.02,
     pz,
     7,
     isSky ? '#f5e7be' : '#6c8591',
     isSky ? '#cfa95b' : '#3d535e',
     isSky ? '#9e7932' : '#263640',
     isSky ? '#fff7d6' : '#96b4c2',
-    0.92,
+    0.96,
   );
-  drawIsoPrism(ctx, pedX + 0.18, pedY + 0.18, pz + 7, 7, '#6bf0c6', '#2ea688', '#1d6b59', '#c8fff0', 0.64);
+
+  // Blooming multi-petal carved Jade Lotus flower (matches Design_Revamp centerpiece!)
+  const [lcx, lcy] = toIso(pedX + 0.5, pedY + 0.5, pz + 11);
+  const petalAngles = [0, 0.78, 1.57, 2.35, 3.14, 3.92, 4.71, 5.5];
+  for (const a of petalAngles) {
+    const px = lcx + Math.cos(a) * 14;
+    const py = lcy + Math.sin(a) * 7;
+    ctx.fillStyle = '#1b5e54';
+    ctx.beginPath();
+    ctx.ellipse(px, py + 1, 8, 5, a * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#5ee8c0';
+    ctx.beginPath();
+    ctx.ellipse(px, py, 6.5, 4, a * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c8fff0';
+    ctx.beginPath();
+    ctx.ellipse(px, py - 1, 3.5, 2, a * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   if (run.relicHolder === 'none') {
     const rz = elevationAt(map, run.relicPos.x, run.relicPos.y);
     const hover = Math.sin(visualClock * 3.5) * 4;
-    const [cx, cy] = toIso(run.relicPos.x, run.relicPos.y, rz + 28 + hover);
+    const [cx, cy] = toIso(run.relicPos.x, run.relicPos.y, rz + 30 + hover);
 
-    const glow = ctx.createRadialGradient(cx, cy, 3, cx, cy, 52);
-    glow.addColorStop(0, 'rgba(215, 255, 255, 0.92)');
-    glow.addColorStop(0.45, 'rgba(72, 232, 224, 0.36)');
+    const glow = ctx.createRadialGradient(cx, cy, 3, cx, cy, 58);
+    glow.addColorStop(0, 'rgba(220, 255, 255, 0.94)');
+    glow.addColorStop(0.45, 'rgba(72, 232, 224, 0.38)');
     glow.addColorStop(1, 'rgba(72, 232, 224, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 58, 0, Math.PI * 2);
     ctx.fill();
 
     const relicSprite = isSky ? sprites.relicSword : sprites.relicCrystal;
     ctx.drawImage(relicSprite, Math.round(cx - 32), Math.round(cy - 30), 64, 64);
+
+    // Subtle rising cyan spirit sparkles around the Relic
+    for (let i = 0; i < 4; i++) {
+      const a = visualClock * 2.4 + (i * Math.PI) / 2;
+      const sx = cx + Math.cos(a) * 20;
+      const sy = cy - 6 + Math.sin(a * 1.4) * 14;
+      ctx.fillStyle = '#e0ffff';
+      ctx.fillRect(Math.round(sx - 1.5), Math.round(sy - 1.5), 3, 3);
+    }
   }
 }
 
@@ -1546,13 +1700,15 @@ function drawRivalActor() {
     ctx.fillRect(startX + i * (pipW + gap), barY, pipW, 4);
   }
 
+  const aiTag = rv.aiProvider && rv.aiProvider !== 'local' && rv.aiProvider !== 'fallback' ? ' · AI' : '';
+  const rivalTag = rv.hasRelic ? `RIVAL ★${aiTag}` : `RIVAL${aiTag}`;
   ctx.fillStyle = rv.hasRelic ? '#ff99ff' : '#dfc2ff';
   ctx.strokeStyle = '#0e131f';
   ctx.lineWidth = 3.2;
   ctx.font = 'bold 11px Cinzel, Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.strokeText(rv.hasRelic ? 'RIVAL ★' : 'RIVAL', cx, cy - 50);
-  ctx.fillText(rv.hasRelic ? 'RIVAL ★' : 'RIVAL', cx, cy - 50);
+  ctx.strokeText(rivalTag, cx, cy - 50);
+  ctx.fillText(rivalTag, cx, cy - 50);
 
   if (rivalSpeech && rivalSpeech.timer > 0) {
     drawSpeechBubble(cx, cy - 58, rivalSpeech.text);
@@ -2200,6 +2356,13 @@ function frame(now) {
     timeLabel.textContent = `${run.elapsed.toFixed(1)}s`;
     syncAbilityButtons();
 
+    // Periodic non-blocking LLM strategy update every ~5.5s
+    rivalAiTimer -= dt;
+    if (rivalAiTimer <= 0) {
+      rivalAiTimer = 5.5;
+      pollRivalAI('periodic');
+    }
+
     if (run.damageTick !== lastDamageTick) {
       lastDamageTick = run.damageTick;
       shakeTrauma = Math.min(1, shakeTrauma + 0.72);
@@ -2227,6 +2390,9 @@ function frame(now) {
     ) {
       if (run.relicHolder === 'rival' && lastRelicHolder !== 'rival') {
         rivalSpeech = { text: 'Too slow, swordsman!', timer: 3.2 };
+        pollRivalAI('rival_stole_relic');
+      } else if (run.relicHolder === 'player' && lastRelicHolder !== 'player') {
+        pollRivalAI('player_stole_relic');
       }
       lastHasRelic = run.player.hasRelic;
       lastRelicHolder = run.relicHolder;
@@ -2323,4 +2489,5 @@ resetElderBtn.addEventListener('click', resetElder);
 resetElderModalBtn.addEventListener('click', resetElder);
 
 syncHud();
+pollRivalAI('initial');
 requestAnimationFrame(frame);

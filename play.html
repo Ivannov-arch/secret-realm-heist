@@ -229,10 +229,32 @@
       box-shadow:
         0 0 0 2px #091217,
         0 6px 20px rgba(0, 0, 0, 0.6),
-        inset 0 0 0 1px rgba(240, 212, 136, 0.3);
-      padding: 5px 24px 6px;
+        inset 0 0 0 1px rgba(240, 212, 136, 0.35);
+      padding: 5px 26px 6px;
       position: relative;
     }
+
+    /* Ornate Chinese key-fret (回) brass side wings flanking the realm title */
+    .realm-plaque::before,
+    .realm-plaque::after {
+      content: "回";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--brass-hi);
+      background: #142730;
+      border: 2px solid var(--brass);
+      box-shadow: 0 0 0 1.5px #091217;
+    }
+    .realm-plaque::before { left: -28px; border-right: 0; }
+    .realm-plaque::after { right: -28px; border-left: 0; }
 
     .realm-title {
       font-family: 'Cinzel', Georgia, serif;
@@ -308,16 +330,16 @@
 
     .action-tray {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       background: linear-gradient(180deg, rgba(24, 44, 53, 0.96) 0%, rgba(14, 27, 34, 0.96) 100%);
       border: 2.5px solid var(--brass);
       box-shadow:
         0 0 0 2px #091217,
         0 8px 24px rgba(0, 0, 0, 0.7),
         inset 0 0 0 1px rgba(240, 212, 136, 0.25);
-      padding: 6px 12px;
+      padding: 5px 10px;
     }
 
     button {
@@ -325,11 +347,11 @@
       color: var(--brass-hi);
       border: 2px solid var(--brass);
       box-shadow: inset 0 1px 0 rgba(255, 240, 196, 0.35), 0 2px 5px rgba(0, 0, 0, 0.55);
-      padding: 6px 13px;
+      padding: 6px 11px;
       font-family: 'Cinzel', 'Alegreya Sans', serif;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;

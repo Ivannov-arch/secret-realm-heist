@@ -573,6 +573,10 @@ export function createRun(map, elderMemory) {
     navPath: [],
     lastGoalKey: null,
     repathTimer: 0,
+    strategy: 'rush_relic', // LLM-guided: 'rush_relic'|'flank_relic'|'intercept_player'|'escape_exit'|'ambush'
+    preferAbility: 'none',  // LLM-guided: 'none'|'stealth'|'strike'|'thunder'
+    flankReached: false,
+    aiProvider: 'local',
   };
 
   return {
@@ -1309,20 +1313,85 @@ function updateGuard(map, guard, player, rival, dt) {
   }
 }
 
-// Rival AI ("Shadow Thief") decision loop — races for Relic, escapes to X, uses all 3 player abilities!
+// Apply LLM-generated tactical directive to the Shadow Thief Rival
+export function setRivalStrategy(run, plan, provider = 'llm') {
+  if (!run?.rival || !plan) return false;
+  if (plan.strategy) run.rival.strategy = plan.strategy;
+  if (plan.preferAbility) run.rival.preferAbility = plan.preferAbility;
+  run.rival.aiProvider = provider;
+  run.rival.repathTimer = 0; // immediately recompute path for new strategy
+  return true;
+}
+
+// Compact JSON state snapshot sent to POST /api/rival-ai
+export function buildRivalStateSnapshot(run) {
+  const rv = run.rival;
+  const pl = run.player;
+  const livingGuards = run.guards.filter((g) => g.alive);
+  const chasingRival = livingGuards.filter((g) => g.state === 'chase' && g.targetKind === 'rival').length;
+  const minGuardDist = livingGuards.reduce(
+    (min, g) => Math.min(min, Math.hypot(g.x - rv.x, g.y - rv.y)),
+    99,
+  );
+  return {
+    realm: run.map.name,
+    relicName: run.map.relicName,
+    elapsed: +run.elapsed.toFixed(1),
+    relicHolder: run.relicHolder,
+    rivalHasRelic: rv.hasRelic,
+    playerHasRelic: pl.hasRelic,
+    rivalHp: rv.hp,
+    playerHp: pl.hp,
+    distToPlayer: +Math.hypot(pl.x - rv.x, pl.y - rv.y).toFixed(1),
+    distToRelic: +Math.hypot(run.relicPos.x - rv.x, run.relicPos.y - rv.y).toFixed(1),
+    distToExit: +Math.hypot(run.map.rivalExit[0] + 0.5 - rv.x, run.map.rivalExit[1] + 0.5 - rv.y).toFixed(1),
+    guardsChasingRival: chasingRival,
+    nearestGuardDist: minGuardDist < 90 ? +minGuardDist.toFixed(1) : null,
+    rivalAbilitiesReady: {
+      stealth: rv.stealthCooldown <= 0 && rv.stealthTimer <= 0,
+      strike: rv.attackCooldown <= 0,
+      thunder: rv.hasRelic && rv.relicCooldown <= 0,
+    },
+    activeTraps: run.tripwires.filter((w) => !w.triggered).length,
+  };
+}
+
+// Rival AI ("Shadow Thief") decision loop — combines LLM strategy with 60fps execution & all 3 player abilities!
 function updateRival(run, elderMemory, dt) {
   const rival = run.rival;
   if (!rival.alive || run.status !== 'playing') return;
 
-  // 1. Choose strategic objective:
-  //    - Carrying Relic -> Sprint to Rival Exit X
-  //    - Relic unclaimed -> Race to Relic
-  //    - Player holds Relic -> Chase & intercept player!
+  // 1. Choose navigation target from LLM strategy (with safe hard fallbacks)
   let goalX;
   let goalY;
   if (rival.hasRelic) {
     goalX = run.map.rivalExit[0] + 0.5;
     goalY = run.map.rivalExit[1] + 0.5;
+  } else if (rival.strategy === 'intercept_player' && run.player.alive) {
+    goalX = run.player.x;
+    goalY = run.player.y;
+  } else if (rival.strategy === 'ambush') {
+    // Ambush between Relic and Player Exit
+    const ax = Math.round((run.map.exit[0] + run.map.relic[0]) / 2);
+    const ay = Math.round((run.map.exit[1] + run.map.relic[1]) / 2);
+    if (!isWall(run.map, ax, ay)) {
+      goalX = ax + 0.5;
+      goalY = ay + 0.5;
+    } else {
+      goalX = run.relicPos.x;
+      goalY = run.relicPos.y;
+    }
+  } else if (rival.strategy === 'flank_relic' && run.relicHolder === 'none' && !rival.flankReached) {
+    // Route around the outer eastern cliff/jade-pad flank before swooping onto the Relic
+    const flank = run.map.realmId === 'sky_palace' ? [19, 5] : [18, 5];
+    if (Math.hypot(flank[0] + 0.5 - rival.x, flank[1] + 0.5 - rival.y) < 1.2) {
+      rival.flankReached = true;
+      goalX = run.relicPos.x;
+      goalY = run.relicPos.y;
+    } else {
+      goalX = flank[0] + 0.5;
+      goalY = flank[1] + 0.5;
+    }
   } else if (run.relicHolder === 'none') {
     goalX = run.relicPos.x;
     goalY = run.relicPos.y;
@@ -1331,7 +1400,7 @@ function updateRival(run, elderMemory, dt) {
     goalY = run.player.y;
   }
 
-  // 2. Tactical ability decisions (same abilities & cooldowns as the player!)
+  // 2. Tactical ability decisions (honoring LLM preferAbility + reactive reflexes!)
   const chasingGuards = run.guards.filter(
     (g) => g.alive && g.stunTimer <= 0 && g.state === 'chase' && g.targetKind === 'rival',
   );
@@ -1340,26 +1409,29 @@ function updateRival(run, elderMemory, dt) {
   );
   const distToPlayer = Math.hypot(run.player.x - rival.x, run.player.y - rival.y);
 
-  // Use Relic Thunder if holding relic and guards (or player) close in!
+  // Use Relic Thunder if holding relic and guards/player close in (or LLM requested thunder!)
   if (
     rival.hasRelic &&
     rival.relicCooldown <= 0 &&
     rival.stunTimer <= 0 &&
-    (nearbyGuards.length > 0 || (run.player.alive && distToPlayer <= 2.3))
+    (nearbyGuards.length > 0 ||
+      (run.player.alive && distToPlayer <= 2.4) ||
+      (rival.preferAbility === 'thunder' && (nearbyGuards.length > 0 || distToPlayer <= 3.1)))
   ) {
     performFighterThunder(run, rival, 'rival');
+    if (rival.preferAbility === 'thunder') rival.preferAbility = 'none';
   }
 
-  // Use Shadow Veil stealth to drop aggro when chased closely by a guard
-  if (
-    chasingGuards.some((g) => Math.hypot(g.x - rival.x, g.y - rival.y) <= 2.6) &&
-    rival.stealthCooldown <= 0 &&
-    rival.stealthTimer <= 0
-  ) {
+  // Use Shadow Veil stealth when chased closely OR when LLM prefers stealth near any guard
+  const wantsStealth =
+    chasingGuards.some((g) => Math.hypot(g.x - rival.x, g.y - rival.y) <= 2.6) ||
+    (rival.preferAbility === 'stealth' && nearbyGuards.length > 0);
+  if (wantsStealth && rival.stealthCooldown <= 0 && rival.stealthTimer <= 0) {
     activateFighterStealth(run, rival, 'rival');
+    if (rival.preferAbility === 'stealth') rival.preferAbility = 'none';
   }
 
-  // Use Qi Strike against close guards OR against the Relic-carrying player
+  // Use Qi Strike against close guards OR against the player (when carrying relic, intercepting, or LLM requested strike!)
   if (rival.attackCooldown <= 0 && rival.stunTimer <= 0) {
     const closeGuard = run.guards.some(
       (g) =>
@@ -1368,10 +1440,14 @@ function updateRival(run, elderMemory, dt) {
         Math.hypot(g.x - rival.x, g.y - rival.y) <= METRICS.attackRange &&
         hasLineOfSight(run.map, rival.x, rival.y, g.x, g.y),
     );
+    const aggressiveVsPlayer =
+      run.player.hasRelic ||
+      rival.strategy === 'intercept_player' ||
+      rival.preferAbility === 'strike';
     const strikePlayer =
       run.player.alive &&
       run.player.stealthTimer <= 0 &&
-      run.player.hasRelic &&
+      aggressiveVsPlayer &&
       distToPlayer <= METRICS.attackRange &&
       hasLineOfSight(run.map, rival.x, rival.y, run.player.x, run.player.y);
 

@@ -9,10 +9,13 @@ import {
   activateStealth,
   triggerAttack,
   triggerRelicThunder,
+  setRivalStrategy,
+  buildRivalStateSnapshot,
   validateLayout,
   getGuardVisionPolygon,
   adaptElder,
 } from '../src/core.js';
+import { decideRivalPlan } from '../api/rival-ai.mjs';
 
 // 1. Both expanded 24x20 realms parse cleanly and pass BFS solvability for Player AND Rival
 for (const realmId of REALM_IDS) {
@@ -283,6 +286,24 @@ function walkWaypoints(run, elder, steps, maxSeconds = 25) {
       }
     }
   }
+}
+
+// 9. LLM Rival strategy interface & fallback handler (no network required in unit tests)
+{
+  const elder = createElderMemory();
+  const run = createRun(abyssMap, elder);
+  const snap = buildRivalStateSnapshot(run);
+  assert.equal(snap.realm, 'ABYSSAL SANCTUM', 'Snapshot includes active realm');
+  assert.equal(snap.rivalHasRelic, false, 'Snapshot tracks rival relic status');
+
+  setRivalStrategy(run, { strategy: 'flank_relic', preferAbility: 'stealth', taunt: 'Watch the cliffs!' }, 'gemini');
+  assert.equal(run.rival.strategy, 'flank_relic', 'Rival adopts LLM strategy');
+  assert.equal(run.rival.preferAbility, 'stealth', 'Rival adopts LLM ability bias');
+  assert.equal(run.rival.aiProvider, 'gemini', 'Rival records active LLM provider');
+
+  const fb = await decideRivalPlan(snap, {});
+  assert.equal(fb.provider, 'fallback', 'Missing keys cleanly fall back to local tactical plan');
+  assert.equal(fb.plan.strategy, 'rush_relic', 'Fallback returns valid strategy');
 }
 
 console.log('ALL MULTI-REALM + RIVAL AI CHECKS PASSED');
