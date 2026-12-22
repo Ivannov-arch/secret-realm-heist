@@ -9,7 +9,7 @@ Follow `.agent/rules/skill-priority.md` for all work in this repo (6-hour browse
 - Apply Tier 2 skills in `.agent/skills/` strictly within their trimmed 2D/isometric pixel-art web scope:
   `level-design`, `create-game-assets`.
 - Do NOT load Tier 3 skills from `.agent/skills-later/` unless explicitly requested:
-  `incremental-implementation`, `debugging-and-error-recovery`, `browser-testing-with-devtools`, `shipping-and-launch`.
+  `incremental-implementation`, `debugging-and-error-recovery`, `browser-testing-with-devtools`, `shipping-and-launch`, `elevator-pitch-techniques`.
 
 ## Later-Phase Activation
 When explicitly asked for a later phase, read the matching file directly from `.agent/skills-later/<skill>/SKILL.md`.
