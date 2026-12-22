@@ -1,5 +1,8 @@
 .agent
 .git
+.env
+.env.local
+.env.*.local
 references
 test
 AGENTS.md
