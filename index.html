@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Realm Heist — Core Mechanics</title>
+  <style>
+    :root {
+      --bg: #0f1318;
+      --panel: #171d24;
+      --border: #2c3845;
+      --text: #e6ecf2;
+      --muted: #8fa0b3;
+      --jade: #4fd1a5;
+      --gold: #f0c35e;
+      --crimson: #e05a5a;
+      --vent: #3f9db5;
+      --shortcut: #d48c46;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #18212b 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      background: #11161c;
+      font-weight: 700;
+    }
+
+    .badge.objective { color: var(--gold); border-color: #6b5626; }
+    .badge.escape { color: var(--jade); border-color: #266b54; }
+
+    .stage-wrap {
+      position: relative;
+      background: #0b0e12;
+      border: 2px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 544px;
+      height: auto;
+      aspect-ratio: 17 / 13;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+
+    .elder-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      padding: 8px 12px;
+      font-size: 13px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .elder-quote {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .counters-tag {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      background: #1f2730;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button:hover, button:focus-visible {
+      border-color: var(--jade);
+      outline: none;
+    }
+
+    button.primary {
+      background: #1c3a32;
+      border-color: var(--jade);
+      color: #d8fff0;
+      font-weight: 700;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 13, 18, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .modal h2.won { color: var(--jade); }
+    .modal h2.lost { color: var(--crimson); }
+
+    .modal-quote {
+      margin: 0;
+      padding: 10px 12px;
+      background: #10151b;
+      border-left: 3px solid var(--gold);
+      color: var(--gold);
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .modal-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-meta strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hud">
+      <div class="hud-group">
+        <strong>SECRET REALM HEIST</strong>
+        <span id="runLabel">Run #1</span>
+        <span id="timeLabel">Time: 0.0s</span>
+      </div>
+      <span id="objectiveBadge" class="badge objective">STEAL RELIC</span>
+    </header>
+
+    <section class="elder-bar" aria-live="polite">
+      <span id="elderLine" class="elder-quote">The Elder watches in silence...</span>
+      <span id="counterCount" class="counters-tag">Counters: 0</span>
+    </section>
+
+    <section class="stage-wrap">
+      <canvas id="gameCanvas" width="544" height="416" aria-label="Secret Realm Heist grid"></canvas>
+
+      <div id="resultOverlay" class="overlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+          <h2 id="resultTitle">RUN COMPLETE</h2>
+          <p id="modalElderLine" class="modal-quote"></p>
+          <div id="modalMeta" class="modal-meta"></div>
+          <div class="actions">
+            <button id="nextRunBtn" class="primary" type="button">Next Run (Enter)</button>
+            <button id="resetElderModalBtn" type="button">Reset Elder Memory</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="legend">
+      <span><i class="swatch" style="background:#56d6ff"></i>You</span>
+      <span><i class="swatch" style="background:#f0c35e"></i>Relic (R)</span>
+      <span><i class="swatch" style="background:#4fd1a5"></i>Exit (E)</span>
+      <span><i class="swatch" style="background:#3f9db5"></i>Vent (V)</span>
+      <span><i class="swatch" style="background:#d48c46"></i>Shortcut (S)</span>
+      <span><i class="swatch" style="background:#e05a5a"></i>Guard / Sight</span>
+      <span><i class="swatch" style="background:#ff4d94"></i>Tripwire</span>
+    </section>
+
+    <footer class="footer">
+      <span>Hold WASD / Arrows: Move smoothly · R: Restart</span>
+      <div class="actions">
+        <button id="restartBtn" type="button">Restart (R)</button>
+        <button id="resetElderBtn" type="button">Reset Elder</button>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
