@@ -264,6 +264,60 @@ function buildRelicCrystal() {
   return c;
 }
 
+// Celestial Jade Sword Relic for Sky Palace (inspired by Sky Palace reference!)
+function buildRelicSword() {
+  const { c, ctx } = makeCanvas(TILE_PX, TILE_PX);
+  // Diagonal glowing jade-emerald sword blade with imperial gold crossguard
+  for (let i = 0; i < 11; i++) {
+    px(ctx, 16 - i, 4 + i, 3, 3, '#1a6e63');
+    px(ctx, 16 - i, 4 + i, 2, 2, '#5cf2c8');
+    px(ctx, 16 - i, 4 + i, 1, 1, '#e6fff9');
+  }
+  // Gold crossguard & hilt
+  px(ctx, 5, 13, 6, 2, '#7d561c');
+  px(ctx, 6, 13, 4, 2, '#f5cc64');
+  px(ctx, 4, 16, 3, 3, '#b88530');
+  px(ctx, 3, 18, 2, 2, '#ffe594');
+  return c;
+}
+
+// Shadow Thief Rival sprite — hooded dark-violet assassin with glowing amber eyes
+function buildRivalSprite(stealthed = false, flashing = false) {
+  const { c, ctx } = makeCanvas(TILE_PX, TILE_PX);
+  const outline = flashing ? '#fff7d6' : stealthed ? '#2b1f4d' : '#110e1c';
+  const cloak = flashing ? '#ffffff' : stealthed ? '#7568b8' : '#3d3766';
+  const cloakHi = flashing ? '#ffe999' : stealthed ? '#a69cf0' : '#59518c';
+  const cloakDark = flashing ? '#ffe082' : stealthed ? '#4c4285' : '#252142';
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(10, 8, 20, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(24, 39, 11, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Boots
+  px(ctx, 8, 18, 3, 3, outline);
+  px(ctx, 13, 18, 3, 3, outline);
+
+  // Dark assassin cloak & fluttering scarf
+  px(ctx, 6, 10, 12, 9, outline);
+  px(ctx, 7, 11, 10, 7, cloak);
+  px(ctx, 7, 15, 10, 3, cloakDark);
+  px(ctx, 8, 11, 8, 2, cloakHi);
+  px(ctx, 16, 12, 3, 2, '#7f57c2');
+
+  // Deep shadow hood
+  px(ctx, 7, 3, 10, 9, outline);
+  px(ctx, 8, 4, 8, 7, cloak);
+  px(ctx, 9, 4, 6, 2, cloakHi);
+  px(ctx, 9, 6, 6, 5, '#12101f');
+
+  // Piercing glowing amber eyes
+  px(ctx, 10, 8, 2, 1, '#ffbe3b');
+  px(ctx, 13, 8, 2, 1, '#ffbe3b');
+  return c;
+}
+
 // 8. Portraits for top HUD cards (Jade Swordsman & The Elder)
 export function drawHeroPortrait(canvas) {
   const ctx = canvas.getContext('2d');
@@ -337,9 +391,13 @@ export function createSpriteAtlas() {
     shortcut: buildShortcutTile(),
     player: buildPlayerSprite(false),
     playerStealth: buildPlayerSprite(true),
+    rival: buildRivalSprite(false, false),
+    rivalStealth: buildRivalSprite(true, false),
+    rivalFlash: buildRivalSprite(false, true),
     guard: buildGuardSprite(false),
     guardFlash: buildGuardSprite(true),
     relicPedestal: buildRelicPedestal(),
     relicCrystal: buildRelicCrystal(),
+    relicSword: buildRelicSword(),
   };
 }

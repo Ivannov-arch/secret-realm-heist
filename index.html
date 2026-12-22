@@ -457,13 +457,13 @@
       </div>
 
       <div class="realm-plaque">
-        <div class="realm-title">ABYSSAL SANCTUM</div>
+        <div id="realmTitle" class="realm-title">ABYSSAL SANCTUM</div>
         <div class="realm-sub">
           <span id="runLabel">RUN 1</span>
           <span>·</span>
           <span id="timeLabel">0.0s</span>
         </div>
-        <span id="objectiveBadge" class="objective-pill">STEAL THE JADE RELIC</span>
+        <span id="objectiveBadge" class="objective-pill">STEAL THE JADE CRYSTAL</span>
       </div>
 
       <div class="char-card elder-card">
@@ -485,7 +485,7 @@
 
     <section class="elder-whisper" aria-live="polite">
       <span id="elderLine" class="elder-quote">The Elder watches from the shadows...</span>
-      <span class="elder-tag">NORTH: CAVERN TORII · CENTER: ARCHED BRIDGE</span>
+      <span id="realmTag" class="elder-tag">NORTH: CAVERN TORII · SOUTH: CHAIN BRIDGES</span>
     </section>
 
     <section class="stage-wrap">
@@ -509,11 +509,12 @@
         <button id="attackBtn" class="primary" type="button">Qi Strike [F]</button>
         <button id="thunderBtn" type="button" disabled>Jade Thunder [E]</button>
         <button id="stealthBtn" class="primary" type="button">Shadow Veil [Space]</button>
+        <button id="mapBtn" type="button">Map: Sky Palace [M]</button>
         <button id="restartBtn" type="button">Restart [R]</button>
         <button id="resetElderBtn" type="button">Reset Elder</button>
       </div>
       <div class="controls-hint">
-        <strong>WASD</strong> Move · <strong>F</strong> Strike · <strong>E</strong> Relic Thunder · <strong>Space</strong> Stealth
+        <strong>WASD</strong> Move · <strong>F</strong> Strike · <strong>E</strong> Thunder · <strong>Space</strong> Veil · <strong>M</strong> Map
       </div>
     </footer>
   </main>

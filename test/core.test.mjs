@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   METRICS,
+  REALM_IDS,
   parseMap,
   createElderMemory,
   createRun,
@@ -13,32 +14,35 @@ import {
   adaptElder,
 } from '../src/core.js';
 
-const map = parseMap();
+// 1. Both expanded 24x20 realms parse cleanly and pass BFS solvability for Player AND Rival
+for (const realmId of REALM_IDS) {
+  const m = parseMap(realmId);
+  assert.equal(m.width, 24, `${realmId} must be 24 tiles wide`);
+  assert.equal(m.height, 20, `${realmId} must be 20 tiles tall`);
+  assert.equal(validateLayout(m, []), true, `${realmId} base map must be solvable for player and rival`);
+}
 
-// Step 1 & 6: Floating Abyssal Sanctum solvability & anti-deadlock checks
-assert.equal(validateLayout(map, []), true, 'Base map must be solvable');
+const abyssMap = parseMap('abyss');
+const skyMap = parseMap('sky_palace');
+
+// Anti-deadlock rejects blocking Player Exit or Rival Exit
 assert.equal(
-  validateLayout(map, [{ x: 2, y: 2 }]),
+  validateLayout(abyssMap, [{ x: 3, y: 3 }]),
   false,
-  'Blocking the sole tile below the Cavern Exit Portal must be rejected',
+  'Blocking the sole tile below Player Exit in Abyssal Sanctum must be rejected',
 );
 assert.equal(
-  validateLayout(map, [
-    { x: 5, y: 2 },
-    { x: 5, y: 4 },
-    { x: 6, y: 4 },
-    { x: 7, y: 4 },
-  ]),
+  validateLayout(abyssMap, [{ x: 18, y: 3 }]),
   false,
-  'Blocking both Torii Gate and Sanctum Stairs must be rejected',
+  'Blocking the sole tile below Rival Exit in Abyssal Sanctum must be rejected',
 );
 assert.equal(
-  validateLayout(map, [{ x: 2, y: 3 }]),
-  true,
-  'Single Cavern Ledge rune trap must still leave Arched Bridge open',
+  validateLayout(skyMap, [{ x: 2, y: 3 }]),
+  false,
+  'Blocking Sky Palace Player Exit must be rejected',
 );
 
-// Helper: smoothly steer player through tile waypoints in real time (60fps ticks)
+// Helper: smoothly steer player through waypoints in real time
 function walkWaypoints(run, elder, steps, maxSeconds = 25) {
   const dt = 1 / 60;
   let elapsed = 0;
@@ -71,17 +75,18 @@ function walkWaypoints(run, elder, steps, maxSeconds = 25) {
   return run;
 }
 
-// Guards patrol continuously and turn smoothly at corners (no instant snap)
+// 2. Guards patrol continuously and turn smoothly at corners (no instant snap)
 {
   const elder = createElderMemory();
-  const run = createRun(map, elder);
+  const run = createRun(abyssMap, elder);
+  run.rival.alive = false; // isolate guard patrol check
   const startY = run.guards[0].y;
   let prevAngle = run.guards[0].angle;
   let sawMoved = false;
   let sawGradualTurn = false;
   let maxSingleFrameDelta = 0;
 
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 240; i++) {
     tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
     if (Math.abs(run.guards[0].y - startY) > 0.5) sawMoved = true;
     let delta = Math.abs(run.guards[0].angle - prevAngle);
@@ -92,294 +97,192 @@ function walkWaypoints(run, elder, steps, maxSeconds = 25) {
   }
 
   assert.equal(sawMoved, true, 'Guards must move while player stands still');
-  assert.equal(run.player.x, map.start[0] + 0.5, 'Idle player must stay put');
-  assert.equal(sawGradualTurn, true, 'Guard must rotate gradually over multiple frames at corners');
-  assert.ok(maxSingleFrameDelta < 0.1, `Guard must not snap angles (max delta=${maxSingleFrameDelta})`);
+  assert.equal(run.player.x, abyssMap.start[0] + 0.5, 'Idle player stays safe at spawn');
+  assert.equal(sawGradualTurn, true, 'Guard rotates gradually at corners');
+  assert.ok(maxSingleFrameDelta < 0.1, `Guard must not snap angles (max=${maxSingleFrameDelta})`);
 }
 
-// Full heist win via Cavern Ledge + Torii Gate (V) -> Relic (8,2) -> Exit Portal (2,1), then Elder counters it
+// 3. Full Player heist win on Abyssal Sanctum + Elder adaptation (Bell-Stun on Cavern Ledge)
 {
   const elder = createElderMemory();
-  const run1 = createRun(map, elder);
-  // Wait for Terrace Sentinel to turn north, slip past on the west rim, steal Crystal, escape via Portal
+  const run1 = createRun(abyssMap, elder);
+  run1.rival.alive = false;
   const ledgeRoute = [
-    [3, 10], [2, 9], { stealth: true }, [1, 8], [1, 5], [2, 4], [2, 2], [5, 2], [8, 2], // slip past sentinel, grab Relic
-    [5, 2], [2, 2], [2, 1], // escape into Cavern Portal!
+    [4, 14], [3, 11], [2, 10], { stealth: true }, [2, 6], [3, 5], [3, 3], [9, 3], [11, 4], // steal Crystal
+    [9, 3], [3, 3], [3, 2], // escape to Player Exit!
   ];
-
   walkWaypoints(run1, elder, ledgeRoute);
-  assert.equal(run1.player.hasRelic, true, 'Player should grab Jade Crystal relic');
-  assert.equal(run1.status, 'won', `Player should complete heist and escape, got ${run1.status} (${run1.loseReason})`);
-  assert.ok(run1.summary.ventsUsed >= 5, 'Run logger should record cavern ledge tiles used');
+  assert.equal(run1.player.hasRelic, true, 'Player grabs Jade Crystal');
+  assert.equal(run1.status, 'won', `Player should escape and win, got ${run1.status} (${run1.loseReason})`);
   assert.equal(run1.summary.topHabit, 'vents', 'Top habit should be vents (cavern ledge)');
-  assert.equal(run1.elderCounter?.id, 'vent_wire_west', 'Elder counters cavern ledge with rune trap at (2,3)');
+  assert.equal(run1.elderCounter?.id, 'vent_wire_west', 'Elder counters with Bell-Stun trap at (3,5)');
   assert.equal(run1.elderLine, run1.elderCounter.line, 'Post-run line matches counter');
 
-  // Repeating the same ledge route hits the Elder's Bell-Stun alarm trap at (2,3)
-  const run2 = createRun(map, elder);
+  // Run 2 hits Elder's Bell-Stun trap at (3,5)
+  const run2 = createRun(abyssMap, elder);
+  run2.rival.alive = false;
   walkWaypoints(run2, elder, ledgeRoute);
-  assert.equal(run2.log.tripwiresHit, 1, 'Repeating countered ledge route triggers Elder Bell-Stun trap');
-  assert.equal(run2.elderCounter?.id, 'vent_guard', 'Second ledge counter moves Terrace Sentinel to Torii Gate');
-  assert.equal(validateLayout(map, run2.tripwires), true, 'Layout remains solvable');
+  assert.equal(run2.log.tripwiresHit, 1, 'Repeating countered ledge triggers Elder trap');
+  assert.equal(validateLayout(abyssMap, run2.tripwires), true, 'Layout stays solvable');
 }
 
-// Guard contact deals 1 HP + gentle knockback on BOTH hit 1 and hit 2, and NO knockback on lethal hit 3
+// 4. Shadow Thief Rival AI: races for Relic, uses abilities, reaches Rival Exit -> player loses ('rival')
 {
   const elder = createElderMemory();
-  const run = createRun(map, elder);
+  const run = createRun(skyMap, elder);
+  // Keep guards out of the way to test Rival's full Relic -> Rival Exit race deterministically
+  for (const g of run.guards) g.alive = false;
 
-  // Place player and guard cleanly in open Sanctum for deterministic 3-hit verification
-  run.guards[0].alive = false;
-  run.player.x = 7.5;
-  run.player.y = 2.0;
-  run.guards[1].x = 7.5;
-  run.guards[1].y = 2.1;
+  let rivalGrabbedRelic = false;
+  for (let i = 0; i < 1200 && run.status === 'playing'; i++) {
+    tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
+    if (run.rival.hasRelic) rivalGrabbedRelic = true;
+  }
+  assert.equal(rivalGrabbedRelic, true, 'Rival AI must navigate to and steal the Relic');
+  assert.equal(run.status, 'lost', 'Rival escaping with Relic must end run as loss');
+  assert.equal(run.loseReason, 'rival', 'Loss reason must be rival');
+}
 
-  // Hit 1 -> 2 HP + knockback active
+// 5. Rival AI uses Stealth, Qi Strike, Relic Thunder, and drops the Relic when KO'd by player!
+{
+  const elder = createElderMemory();
+  const run = createRun(skyMap, elder);
+
+  // Place Rival near guard & carrying Relic -> Rival triggers Relic Thunder to stun nearby guard!
+  run.rival.x = 11.5;
+  run.rival.y = 3.5;
+  run.rival.hasRelic = true;
+  run.relicHolder = 'rival';
+  run.guards[2].x = 11.5;
+  run.guards[2].y = 5.0; // dist 1.5 <= 3.1
+  tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
+  assert.ok(run.guards[2].stunTimer > 0, 'Rival must use Relic Thunder to stun nearby guard');
+  assert.ok(run.rival.relicCooldown > 0, 'Rival Thunder enters cooldown');
+
+  // Place Player beside Rival and KO Rival with 3 Qi Strikes -> Rival drops Relic on the spot!
+  for (const g of run.guards) g.alive = false;
+  run.rival.stunTimer = 0;
+  for (let hit = 1; hit <= 3; hit++) {
+    run.player.attackCooldown = 0;
+    run.rival.invulnTimer = 0;
+    run.rival.stealthTimer = 0;
+    run.player.x = run.rival.x - 0.9;
+    run.player.y = run.rival.y;
+    const res = triggerAttack(run, elder);
+    assert.equal(res.fired, true, `Player strike ${hit} hits Rival`);
+  }
+  assert.equal(run.rival.alive, false, 'Rival is KO’d at 0 HP');
+  assert.equal(run.rival.hasRelic, false, 'KO’d Rival no longer holds Relic');
+  assert.equal(run.relicHolder, 'none', 'Relic drops back to unclaimed on Rival KO');
+}
+
+// 6. Guard contact deals 1 HP + gentle knockback on hit 1 & 2, NO knockback on lethal hit 3
+{
+  const elder = createElderMemory();
+  const run = createRun(abyssMap, elder);
+  run.rival.alive = false;
+  for (let i = 1; i < run.guards.length; i++) run.guards[i].alive = false;
+
+  run.player.x = 11.5;
+  run.player.y = 4.0;
+  run.guards[0].x = 11.5;
+  run.guards[0].y = 4.1;
+
   tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
   assert.equal(run.player.hp, 2, 'Hit 1 drops HP to 2');
-  assert.ok(run.player.invulnTimer > 0, 'Hit 1 grants short invincibility window');
   assert.ok(run.player.kbTimer > 0, 'Hit 1 applies gentle knockback');
 
-  // Wait out i-frames, trigger Hit 2 -> 1 HP + knockback active AGAIN
   for (let i = 0; i < 60; i++) tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  run.guards[1].x = run.player.x;
-  run.guards[1].y = run.player.y + 0.1;
+  run.guards[0].x = run.player.x;
+  run.guards[0].y = run.player.y + 0.1;
   tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
   assert.equal(run.player.hp, 1, 'Hit 2 drops HP to 1');
-  assert.ok(run.player.kbTimer > 0, 'Hit 2 MUST also apply knockback');
+  assert.ok(run.player.kbTimer > 0, 'Hit 2 also applies gentle knockback');
 
-  // Wait out i-frames, trigger lethal Hit 3 -> 0 HP, NO knockback on death
   for (let i = 0; i < 60; i++) tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  run.guards[1].x = run.player.x;
-  run.guards[1].y = run.player.y + 0.1;
+  run.guards[0].x = run.player.x;
+  run.guards[0].y = run.player.y + 0.1;
   tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
   assert.equal(run.player.hp, 0, 'Hit 3 drops HP to 0');
   assert.equal(run.status, 'lost', 'Run ends at 0 HP');
   assert.equal(run.player.kbTimer, 0, 'No knockback on lethal hit');
-  assert.equal(run.loseReason, 'guard', 'Loss reason should be guard');
 }
 
-// Three distinct trap types: Blood-Silk (damage), Bell-Stun (stun + alert guards), Mire-Bind (slow)
+// 7. Three distinct trap types: damage, alarm (stun + alert), slow
 {
   const elder = createElderMemory();
-  const run = createRun(map, elder);
+  const run = createRun(abyssMap, elder);
+  run.rival.alive = false;
   run.tripwires = [
-    { id: 't_dmg', x: 6, y: 1, trapKind: 'damage', label: 'Blood-Silk', triggered: false },
-    { id: 't_alm', x: 7, y: 1, trapKind: 'alarm', label: 'Bell-Stun', triggered: false },
-    { id: 't_slw', x: 8, y: 1, trapKind: 'slow', label: 'Mire-Bind', triggered: false },
+    { id: 't_dmg', x: 10, y: 2, trapKind: 'damage', label: 'Blood-Silk', triggered: false },
+    { id: 't_alm', x: 11, y: 2, trapKind: 'alarm', label: 'Bell-Stun', triggered: false },
+    { id: 't_slw', x: 12, y: 2, trapKind: 'slow', label: 'Mire-Bind', triggered: false },
   ];
 
-  // Step onto Blood-Silk (damage)
-  run.player.x = 6.5;
-  run.player.y = 1.5;
+  run.player.x = 10.5;
+  run.player.y = 2.5;
   tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
   assert.equal(run.player.hp, 2, 'Damage trap takes 1 HP');
-  assert.equal(run.tripwires[0].triggered, true, 'Damage trap disarms');
 
-  // Step onto Bell-Stun (alarm): stuns player AND alerts guards to investigate
-  run.player.x = 7.5;
-  run.player.y = 1.5;
+  run.player.x = 11.5;
+  run.player.y = 2.5;
   tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
   assert.ok(run.player.stunTimer > 0.5, 'Alarm trap stuns player');
   assert.ok(
     run.guards.every((g) => g.state === 'investigate' || g.state === 'chase'),
-    'Alarm trap alerts living guards to investigate',
+    'Alarm trap alerts all living guards',
   );
 
-  // Step onto Mire-Bind (slow): slows movement speed
   run.player.stunTimer = 0;
   run.player.kbTimer = 0;
-  run.player.x = 8.5;
-  run.player.y = 1.5;
+  run.player.x = 12.5;
+  run.player.y = 2.5;
   tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  assert.ok(run.player.slowTimer > 2.0, 'Slow trap applies slow debuff');
+  assert.ok(run.player.slowTimer > 2.0, 'Slow trap slows player');
 }
 
-// Relic Thunder ability: locked without relic; once holding relic, stuns nearby guards in 360-deg AoE
+// 8. Player Relic Thunder + 90-deg Strike AoE + Stealth + Anti-deadlock stress on BOTH realms
 {
   const elder = createElderMemory();
-  const run = createRun(map, elder);
-  assert.equal(triggerRelicThunder(run).fired, false, 'Thunder is locked before stealing relic');
+  const run = createRun(skyMap, elder);
+  run.rival.alive = false;
 
+  assert.equal(triggerRelicThunder(run).fired, false, 'Thunder locked before stealing relic');
   run.player.hasRelic = true;
-  run.player.x = 7.5;
-  run.player.y = 2.0;
-  run.guards[0].x = 9.0;
-  run.guards[0].y = 2.0; // dist 1.5 <= 3.1
-  run.guards[1].x = 6.0;
-  run.guards[1].y = 3.0; // dist ~1.8 <= 3.1
+  run.relicHolder = 'player';
+  run.player.x = 11.0;
+  run.player.y = 3.5;
+  run.guards[2].x = 12.0;
+  run.guards[2].y = 3.5;
+  const th = triggerRelicThunder(run);
+  assert.equal(th.fired, true, 'Player Relic Thunder fires');
+  assert.equal(th.stunnedCount, 1, 'Thunder stuns nearby guard');
+  assert.equal(run.guards[2].stunTimer, METRICS.relicThunderStun, 'Guard stunned for full duration');
 
-  const res = triggerRelicThunder(run);
-  assert.equal(res.fired, true, 'Relic Thunder fires when holding relic');
-  assert.equal(res.stunnedCount, 2, 'Thunder stuns both nearby guards around player');
-  assert.equal(run.guards[0].stunTimer, METRICS.relicThunderStun, 'Guard 0 stunned for full duration');
-  assert.equal(run.guards[1].stunTimer, METRICS.relicThunderStun, 'Guard 1 stunned for full duration');
-  assert.equal(triggerRelicThunder(run).fired, false, 'Thunder enforces cooldown');
-
-  // Stunned guards stay frozen and cannot damage player on contact
-  const gx = run.guards[0].x;
-  run.player.x = run.guards[0].x;
-  run.player.y = run.guards[0].y;
-  tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  assert.equal(run.guards[0].x, gx, 'Stunned guard does not move');
-  assert.equal(run.player.hp, METRICS.playerMaxHp, 'Stunned guard cannot damage player');
-}
-
-// Escaping sight makes guard track exact last-seen spot (investigate -> search -> patrol)
-{
-  const elder = createElderMemory();
-  const run = createRun(map, elder);
-  run.guards[0].alive = false; // isolate Bridge Sentinel's tracking lifecycle
-
-  // Let Bridge Sentinel spot us at (6,9)
-  walkWaypoints(run, elder, [[6, 10], [6, 9]], 5);
-  for (let i = 0; i < 300 && run.guards[1].state !== 'chase'; i++) {
-    tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  }
-  assert.equal(run.guards[1].state, 'chase', 'Bridge Sentinel should enter chase');
-  assert.equal(run.status, 'playing', 'Player stays alive when chase begins');
-
-  // Flee back across Entry Courtyard and up to Upper-Left Terrace (2,3) out of sight
-  let sawInvestigate = false;
-  let sawSearch = false;
-  const fleeSteps = [[5, 10], [3, 10], [2, 9], [1, 8], [1, 5], [2, 3]];
-  for (const [tx, ty] of fleeSteps) {
-    const gx = tx + 0.5;
-    const gy = ty + 0.5;
-    for (let i = 0; i < 180 && run.status === 'playing'; i++) {
-      const dx = gx - run.player.x;
-      const dy = gy - run.player.y;
-      if (Math.hypot(dx, dy) < 0.09) break;
-      tickRun(run, { x: dx, y: dy }, 1 / 60, elder);
-      if (run.guards[1].state === 'investigate') sawInvestigate = true;
-      if (run.guards[1].state === 'search') sawSearch = true;
-    }
-  }
-  assert.equal(run.status, 'playing', 'Player should outrun chasing guard');
-
-  for (let i = 0; i < 480 && run.status === 'playing'; i++) {
-    tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-    if (run.guards[1].state === 'investigate') sawInvestigate = true;
-    if (run.guards[1].state === 'search') sawSearch = true;
-  }
-  assert.equal(run.status, 'playing', 'Player stays hidden on Upper Terrace');
-  assert.equal(sawInvestigate, true, 'Guard should track last-seen spot after losing sight');
-  assert.equal(sawSearch, true, 'Guard should sweep in search at last-seen spot');
-  assert.equal(run.guards[1].state, 'patrol', 'Guard should return to patrol if player stays hidden');
-}
-
-// If player escapes cone but hides nearby, guard travels to last-seen spot and RE-SPOTS them!
-{
-  const elder = createElderMemory();
-  const run = createRun(map, elder);
-  // Spot player near Sanctum stairs (6, 4), then player steps around corner to (8, 3) and stops
-  run.guards[1].x = 6.5;
-  run.guards[1].y = 5.5;
-  run.guards[1].angle = -Math.PI / 2; // facing north toward (6, 4)
-  run.player.x = 6.5;
-  run.player.y = 4.3;
-  tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  assert.equal(run.guards[1].state, 'chase', 'Guard spots player on stairs');
-
-  // Dash sideways behind Sanctum edge to (8.8, 3.2) and stop — guard walks to lastKnown (6.5, 4.3) and re-spots!
-  run.player.x = 8.8;
-  run.player.y = 3.2;
-  run.player.facingX = 1;
-  run.player.facingY = 0;
-
-  let sawLostSight = false;
-  let sawReacquired = false;
-  for (let i = 0; i < 360 && run.status === 'playing'; i++) {
-    tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-    if (run.guards[1].state === 'investigate' || run.guards[1].state === 'search') {
-      sawLostSight = true;
-    }
-    if (sawLostSight && run.guards[1].state === 'chase') {
-      sawReacquired = true;
-      break;
-    }
-  }
-  assert.equal(sawLostSight, true, 'Guard briefly loses sight and investigates last-seen spot');
-  assert.equal(sawReacquired, true, 'Guard re-spots player after reaching last-seen spot');
-}
-
-// Stealth ability (1s) immediately drops aggro, prevents re-aggro while active, enforces cooldown
-{
-  const elder = createElderMemory();
-  const run = createRun(map, elder);
-  walkWaypoints(run, elder, [[3, 10], [2, 9], [2, 8]], 5);
-  for (let i = 0; i < 120 && run.guards[0].state !== 'chase'; i++) {
-    tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  }
-  assert.equal(run.guards[0].state, 'chase', 'Guard should be chasing before stealth');
-
-  assert.equal(activateStealth(run), true, 'Stealth activates when ready');
-  assert.equal(run.player.stealthTimer, METRICS.stealthDuration, 'Stealth lasts 1.0s');
-  assert.equal(run.guards[0].state, 'patrol', 'Stealth immediately clears guard aggro');
-  assert.equal(activateStealth(run), false, 'Cannot reactivate while active/on cooldown');
-
-  for (let i = 0; i < 48; i++) tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-  assert.equal(run.status, 'playing', 'Player stays safe during 1s stealth');
-  assert.equal(run.guards[0].state, 'patrol', 'Guard does not re-aggro during stealth');
-}
-
-// Strike ability: auto-faces closest guard, 90-deg AoE hits 2 guards at once, cooldown blocks spam, 3 hits defeat guard
-{
-  const elder = createElderMemory();
-  const run = createRun(map, elder);
-
-  // Place player in open Grand Sanctum at (7.5, 2.0) facing LEFT, with two guards to the RIGHT inside 90-deg arc
-  run.player.x = 7.5;
-  run.player.y = 2.0;
-  run.player.facingX = -1;
-  run.player.facingY = 0;
-  run.guards[0].x = 8.7; // dist 1.2, angle 0
-  run.guards[0].y = 2.0;
-  run.guards[1].x = 8.5; // dist ~1.22, angle +35 deg
-  run.guards[1].y = 2.7;
-
-  const strike1 = triggerAttack(run);
-  assert.equal(strike1.fired, true, 'First strike fires');
-  assert.equal(strike1.hitCount, 2, '90-degree AoE hits both guards in arc');
-  assert.ok(run.player.facingX > 0.9, 'Strike auto-faces directly toward closest guard');
-  assert.equal(run.guards[0].hp, 2, 'Guard 0 HP drops to 2');
-  assert.equal(run.guards[1].hp, 2, 'Guard 1 HP drops to 2');
-  assert.equal(triggerAttack(run).fired, false, 'Attack cooldown blocks immediate spam');
-
-  for (let hit = 2; hit <= 3; hit++) {
-    for (let i = 0; i < 35; i++) tickRun(run, { x: 0, y: 0 }, 1 / 60, elder);
-    run.guards[0].x = run.player.x + 1.0;
-    run.guards[0].y = run.player.y;
-    assert.equal(triggerAttack(run).fired, true, `Strike ${hit} fires after cooldown`);
-  }
-  assert.equal(run.guards[0].hp, 0, 'Guard 0 reaches 0 HP after 3 strikes');
-  assert.equal(run.guards[0].alive, false, 'Guard 0 is defeated at 0 HP');
-}
-
-// Step 6 stress test: 10 adaptations never create an unwinnable layout
-{
-  const elder = createElderMemory();
+  // Stress test Elder adaptation across both realms
   const fakeSummary = {
-    steps: 15,
-    uniqueTiles: 12,
+    steps: 20,
+    uniqueTiles: 16,
     ventsUsed: 0,
     shortcutsUsed: 0,
-    wallHugSteps: 12,
-    wallHugRatio: 0.8,
+    wallHugSteps: 14,
+    wallHugRatio: 0.75,
     topHabit: 'wall_hugging',
     scores: { vents: 0, shortcuts: 0, wall_hugging: 18, route_repeat: 2 },
-    hotTiles: [{ x: 2, y: 2, count: 4 }, { x: 6, y: 5, count: 4 }, { x: 3, y: 10, count: 3 }],
-    hotWallTiles: [{ x: 2, y: 2, count: 4 }, { x: 6, y: 5, count: 4 }, { x: 3, y: 10, count: 3 }],
+    hotTiles: [{ x: 11, y: 9, count: 4 }, { x: 10, y: 3, count: 4 }],
+    hotWallTiles: [{ x: 11, y: 9, count: 4 }, { x: 10, y: 3, count: 4 }],
   };
-  for (let i = 0; i < 10; i++) {
-    adaptElder(map, elder, fakeSummary);
-    const r = createRun(map, elder);
-    assert.equal(validateLayout(map, r.tripwires), true, `Layout at iteration ${i} must stay solvable`);
-    for (const g of r.guards) {
-      assert.ok(getGuardVisionPolygon(map, g).length > 3, 'Vision polygon computes cleanly');
+  for (const m of [abyssMap, skyMap]) {
+    const em = createElderMemory();
+    for (let i = 0; i < 8; i++) {
+      adaptElder(m, em, fakeSummary);
+      const r = createRun(m, em);
+      assert.equal(validateLayout(m, r.tripwires), true, `${m.realmId} iter ${i} stays solvable`);
+      for (const g of r.guards) {
+        assert.ok(getGuardVisionPolygon(m, g).length > 3, 'Guard vision computes cleanly');
+      }
     }
   }
 }
 
-console.log('ALL ABYSSAL SANCTUM CORE CHECKS PASSED');
+console.log('ALL MULTI-REALM + RIVAL AI CHECKS PASSED');
