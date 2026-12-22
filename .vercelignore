@@ -4,6 +4,7 @@
 .env.local
 .env.*.local
 references
+screenshots
 test
 hero page.html
 AGENTS.md
